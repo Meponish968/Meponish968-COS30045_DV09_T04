@@ -1,4 +1,4 @@
-/* Base Reset */
+/* Base Page Reset */
 * {
     box-sizing: border-box;
 }
@@ -7,19 +7,19 @@ body {
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f0f2f5;
-    color: #1c1e21;
+    background-color: #f8f9fa;
+    color: #2d3748;
 }
 
-/* Header & Top Branding Bar */
+/* Header & Top Navigation Bar */
 .header-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #0f2b48;
+    background-color: #1a365d;
     color: #ffffff;
-    padding: 15px 30px;
-    border-bottom: 3px solid #0056b3;
+    padding: 16px 32px;
+    border-bottom: 3px solid #2b6cb0;
 }
 
 .branding-area {
@@ -29,7 +29,7 @@ body {
 }
 
 .gov-badge {
-    background-color: #0056b3;
+    background-color: #2b6cb0;
     color: #ffffff;
     font-weight: bold;
     font-size: 11px;
@@ -47,14 +47,14 @@ body {
 .subtitle {
     margin: 3px 0 0 0;
     font-size: 12px;
-    color: #a0aec0;
+    color: #cbd5e0;
 }
 
 /* View Switcher Tabs */
 .view-switcher {
     display: flex;
-    gap: 5px;
-    background-color: #1a365d;
+    gap: 6px;
+    background-color: #0f2b48;
     padding: 4px;
     border-radius: 6px;
 }
@@ -78,26 +78,7 @@ body {
 
 .tab-btn.active {
     background-color: #ffffff;
-    color: #0f2b48;
-}
-
-/* Dynamic Year Badge */
-.year-badge-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
-.year-label {
-    font-size: 10px;
-    color: #cbd5e0;
-    text-transform: uppercase;
-}
-
-.year-badge {
-    font-size: 20px;
-    font-weight: bold;
-    color: #63b3ed;
+    color: #1a365d;
 }
 
 /* Global Filter Toolbar */
@@ -105,10 +86,53 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     background-color: #ffffff;
-    padding: 12px 30px;
+    padding: 12px 32px;
     border-bottom: 1px solid #e2e8f0;
+}
+
+.metric-toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #2b6cb0;
+}
+
+.toggle-buttons {
+    display: flex;
+    gap: 4px;
+    background-color: #edf2f7;
+    padding: 3px;
+    border-radius: 4px;
+}
+
+.btn-toggle {
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    background: transparent;
+    color: #4a5568;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.btn-toggle.active {
+    background-color: #2b6cb0;
+    color: #ffffff;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background-color: #cbd5e0;
+    margin: 0 4px;
 }
 
 .filter-group {
@@ -124,7 +148,7 @@ body {
 }
 
 .filter-select {
-    padding: 6px 10px;
+    padding: 5px 8px;
     font-size: 12px;
     border: 1px solid #cbd5e0;
     border-radius: 4px;
@@ -148,37 +172,38 @@ body {
     background-color: #c53030;
 }
 
-/* Dashboard Views Layout */
+/* Dashboard Narrative Sections */
 .dashboard-body {
-    max-width: 1400px;
-    margin: 20px auto;
+    max-width: 1200px;
+    margin: 24px auto;
     padding: 0 20px;
 }
 
-.dashboard-view {
+.dashboard-section {
     display: none;
 }
 
-.dashboard-view.active {
+.dashboard-section.active {
     display: block;
 }
 
-/* 3-Column Balanced Grid Layout */
-.grid-3col {
+.section-layout {
     display: grid;
-    grid-template-columns: 1fr 240px 1fr;
+    grid-template-columns: 1fr 280px;
     gap: 20px;
 }
 
-.grid-col {
+.grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Sidebars & KPI Cards */
+.kpi-sidebar {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-}
-
-/* Center KPI Metric Cards */
-.col-center {
-    justify-content: flex-start;
+    gap: 15px;
 }
 
 .kpi-card {
@@ -187,9 +212,6 @@ body {
     border-radius: 8px;
     padding: 20px;
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
 }
 
 .highlight-card {
@@ -202,13 +224,15 @@ body {
     font-weight: bold;
     color: #4a5568;
     text-transform: uppercase;
+    display: block;
 }
 
 .kpi-number {
     font-size: 32px;
     font-weight: bold;
     color: #2b6cb0;
-    margin: 10px 0 4px 0;
+    margin: 8px 0 4px 0;
+    display: block;
 }
 
 .kpi-subtext {
@@ -216,11 +240,10 @@ body {
     color: #718096;
 }
 
-/* Gender Split Panel */
 .gender-split {
     display: flex;
     gap: 10px;
-    margin-top: 15px;
+    margin-top: 12px;
 }
 
 .gender-box {
@@ -243,17 +266,17 @@ body {
 }
 
 .gender-val {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: bold;
     color: #2d3748;
 }
 
-/* Chart Cards */
+/* Chart Cards & Swinburne Responsive SVG */
 .chart-card {
     background-color: #ffffff;
     border-radius: 8px;
     border: 1px solid #e2e8f0;
-    padding: 15px;
+    padding: 18px;
 }
 
 .card-header {
@@ -264,21 +287,20 @@ body {
 }
 
 .card-header h2 {
-    font-size: 13px;
+    font-size: 14px;
     margin: 0;
-    color: #2d3748;
-    font-weight: 700;
+    color: #1a365d;
 }
 
 .tag {
     font-size: 10px;
-    background-color: #edf2f7;
-    color: #4a5568;
+    background-color: #ebf8ff;
+    color: #2b6cb0;
     padding: 3px 6px;
     border-radius: 3px;
+    font-weight: bold;
 }
 
-/* Swinburne Responsive SVG Container */
 .responsive-svg-container {
     width: 100%;
     background-color: #fafafa;
@@ -298,53 +320,47 @@ svg {
 }
 
 .canvas-text {
-    font-size: 12px;
+    font-size: 13px;
     fill: #a0aec0;
     text-anchor: middle;
     dominant-baseline: middle;
 }
 
-/* Glossary View Styles */
+/* Glossary View */
 .glossary-wrapper {
     background-color: #ffffff;
     border-radius: 8px;
-    padding: 30px;
+    padding: 24px;
     border: 1px solid #e2e8f0;
 }
 
 .glossary-wrapper h2 {
     margin-top: 0;
-    color: #0f2b48;
-}
-
-.glossary-intro {
-    color: #4a5568;
-    font-size: 14px;
-    margin-bottom: 25px;
+    color: #1a365d;
 }
 
 .glossary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
 }
 
 .glossary-card {
     background-color: #f7fafc;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 15px;
+    padding: 14px;
 }
 
 .glossary-card h3 {
-    margin: 0 0 8px 0;
-    font-size: 15px;
+    margin: 0 0 6px 0;
+    font-size: 14px;
     color: #2b6cb0;
 }
 
 .glossary-card p {
     margin: 0;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.5;
     color: #4a5568;
 }

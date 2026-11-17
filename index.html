@@ -8,38 +8,44 @@
 </head>
 <body>
 
-    <!-- 1. Top Navigation & Header Bar -->
+    <!-- 1. Header & Navigation Bar -->
     <header class="header-bar">
         <div class="branding-area">
             <div class="gov-badge">BITRE / DITRDCA</div>
             <div class="title-block">
-                <h1>Road Crash Hospitalisations Analytics</h1>
-                <p class="subtitle">National Hospital Morbidity Database (2011–2021) | Team DV09_T04</p>
+                <h1>Road Crash Hospitalisations Analytics (2011–2021)</h1>
+                <p class="subtitle">An Interactive Visual Analytics Narrative | Team DV09_T04</p>
             </div>
         </div>
 
-        <!-- Main View Switcher (3 Navigation Buttons) -->
+        <!-- Section Navigation Tabs -->
         <nav class="view-switcher" role="tablist">
-            <button type="button" class="tab-btn active" data-view="view-injuries" role="tab" aria-selected="true">Hospitalised Injuries</button>
-            <button type="button" class="tab-btn" data-view="view-rates" role="tab" aria-selected="false">Hospitalised Injury Rates</button>
-            <button type="button" class="tab-btn" data-view="view-glossary" role="tab" aria-selected="false">Glossary & Data Info</button>
+            <button type="button" class="tab-btn active" data-view="sec-overview" role="tab" aria-selected="true">1. Overview & Trends</button>
+            <button type="button" class="tab-btn" data-view="sec-demographics" role="tab" aria-selected="false">2. Demographics & Gender</button>
+            <button type="button" class="tab-btn" data-view="sec-remoteness-user" role="tab" aria-selected="false">3. Remoteness & Road Users</button>
+            <button type="button" class="tab-btn" data-view="sec-glossary" role="tab" aria-selected="false">Glossary & Info</button>
         </nav>
-
-        <!-- Dynamic Year Display Badge -->
-        <div class="year-badge-container">
-            <span class="year-label">Selected Year</span>
-            <span id="display-year-badge" class="year-badge">ALL</span>
-        </div>
     </header>
 
-    <!-- 2. Global Filter Toolbar (Control Panel) -->
+    <!-- 2. Global Filter Toolbar + In-Place Metric Toggle Switch -->
     <section class="filter-toolbar">
         
-        <!-- Year Filter -->
+        <!-- Metric Mode Toggle Switch (Counts vs Rates per 100k) -->
+        <div class="metric-toggle-group">
+            <span class="toggle-label">Metric Mode:</span>
+            <div class="toggle-buttons">
+                <button type="button" id="btn-mode-counts" class="btn-toggle active" data-mode="counts">Raw Counts</button>
+                <button type="button" id="btn-mode-rates" class="btn-toggle" data-mode="rates">Rates per 100k</button>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 6 Global Filter Dropdowns (English Cleaned) -->
         <div class="filter-group">
             <label for="filter-year">Year:</label>
             <select id="filter-year" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="2021">2021</option>
                 <option value="2020">2020</option>
                 <option value="2019">2019</option>
@@ -54,11 +60,10 @@
             </select>
         </div>
 
-        <!-- Remoteness Filter -->
         <div class="filter-group">
             <label for="filter-remoteness">Remoteness:</label>
             <select id="filter-remoteness" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="Major Cities">Major Cities</option>
                 <option value="Regional">Regional</option>
                 <option value="Remote">Remote</option>
@@ -66,11 +71,10 @@
             </select>
         </div>
 
-        <!-- Road User Filter -->
         <div class="filter-group">
             <label for="filter-roaduser">Road User:</label>
             <select id="filter-roaduser" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="Driver">Driver</option>
                 <option value="Driver/Passenger">Driver/Passenger</option>
                 <option value="Motorcyclist">Motorcyclist</option>
@@ -81,22 +85,20 @@
             </select>
         </div>
 
-        <!-- Sex Filter -->
         <div class="filter-group">
             <label for="filter-sex">Sex:</label>
             <select id="filter-sex" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Unknown">Unknown</option>
             </select>
         </div>
 
-        <!-- Age Group Filter -->
         <div class="filter-group">
             <label for="filter-age">Age Group:</label>
             <select id="filter-age" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="0-7">0-7</option>
                 <option value="8-16">8-16</option>
                 <option value="17-25">17-25</option>
@@ -108,11 +110,10 @@
             </select>
         </div>
 
-        <!-- Counterparty Filter -->
         <div class="filter-group">
             <label for="filter-counterparty">Counterparty:</label>
             <select id="filter-counterparty" class="filter-select">
-                <option value="ALL" selected>Select All (모두 선택)</option>
+                <option value="ALL" selected>Select All</option>
                 <option value="Car, pick-up truck or van">Car, pick-up truck or van</option>
                 <option value="Heavy transport vehicle or bus">Heavy transport vehicle or bus</option>
                 <option value="2- or 3- wheeled motor vehicle">2- or 3- wheeled motor vehicle</option>
@@ -128,40 +129,25 @@
         <button type="button" id="btn-reset-filters" class="btn-reset">RESET FILTERS</button>
     </section>
 
-    <!-- Main Views Container -->
+    <!-- 3. Main Sectional Narrative Container -->
     <main class="dashboard-body">
 
-        <!-- ================================================================= -->
-        <!-- TAB 1: HOSPITALISED INJURIES VIEW (ABSOLUTE COUNTS) -->
-        <!-- ================================================================= -->
-        <section id="view-injuries" class="dashboard-view active">
-            <div class="grid-3col">
-                
-                <!-- Left Column -->
-                <div class="grid-col">
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>ANNUAL HOSPITALISED INJURIES</h2>
-                            <span class="tag">Line Chart (Q1)</span>
-                        </div>
-                        <div id="chart-trend-count" class="responsive-svg-container"></div>
-                    </article>
+        <!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
+        <section id="sec-overview" class="dashboard-section active">
+            <div class="section-layout">
+                <article class="chart-card card-main">
+                    <div class="card-header">
+                        <h2 id="title-trend-chart">ANNUAL HOSPITALISED INJURIES (2011–2021)</h2>
+                        <span class="tag">Line Chart (Q1)</span>
+                    </div>
+                    <div id="chart-trend" class="responsive-svg-container"></div>
+                </article>
 
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>ANNUAL HOSPITALISED INJURIES BY REMOTENESS</h2>
-                            <span class="tag">Horizontal Bar Chart (Q3)</span>
-                        </div>
-                        <div id="chart-remoteness-count" class="responsive-svg-container"></div>
-                    </article>
-                </div>
-
-                <!-- Center Column: Key Metrics (KPIs) -->
-                <div class="grid-col col-center">
+                <aside class="kpi-sidebar">
                     <div class="kpi-card highlight-card">
-                        <span class="kpi-title">Total Hospitalised Injuries</span>
-                        <span id="kpi-total-count" class="kpi-number">--</span>
-                        <span class="kpi-subtext">Selected Context</span>
+                        <span id="kpi-primary-label" class="kpi-title">Total Hospitalised Injuries</span>
+                        <span id="kpi-primary-val" class="kpi-number">--</span>
+                        <span id="kpi-primary-sub" class="kpi-subtext">Selected Context Volume</span>
                     </div>
 
                     <div class="kpi-card">
@@ -169,63 +155,22 @@
                         <span id="kpi-bed-days" class="kpi-number">--</span>
                         <span class="kpi-subtext">Bed Days / Admission</span>
                     </div>
-                </div>
-
-                <!-- Right Column -->
-                <div class="grid-col">
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>ANNUAL HOSPITALISED INJURIES BY AGE GROUP</h2>
-                            <span class="tag">Vertical Column Chart (Q2)</span>
-                        </div>
-                        <div id="chart-age-count" class="responsive-svg-container"></div>
-                    </article>
-
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>ANNUAL HOSPITALISED INJURIES BY ROAD USER</h2>
-                            <span class="tag">Donut Chart (Q4)</span>
-                        </div>
-                        <div id="chart-user-count" class="responsive-svg-container"></div>
-                    </article>
-                </div>
-
+                </aside>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- TAB 2: HOSPITALISED INJURY RATES VIEW (PER 100K POPULATION) -->
-        <!-- ================================================================= -->
-        <section id="view-rates" class="dashboard-view">
-            <div class="grid-3col">
-                
-                <!-- Left Column -->
-                <div class="grid-col">
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>ANNUAL INJURY RATE TREND (PER 100K POPULATION)</h2>
-                            <span class="tag">Line Chart (Rate Q1)</span>
-                        </div>
-                        <div id="chart-trend-rate" class="responsive-svg-container"></div>
-                    </article>
-
-                    <article class="chart-card">
-                        <div class="card-header">
-                            <h2>INJURY RATE BY REMOTENESS (PER 100K POPULATION)</h2>
-                            <span class="tag">Bar Chart (Rate Q3)</span>
-                        </div>
-                        <div id="chart-remoteness-rate" class="responsive-svg-container"></div>
-                    </article>
-                </div>
-
-                <!-- Center Column: Rate Metrics & Gender Split -->
-                <div class="grid-col col-center">
-                    <div class="kpi-card highlight-card">
-                        <span class="kpi-title">Overall Hospitalised Injury Rate</span>
-                        <span id="kpi-national-rate" class="kpi-number">--</span>
-                        <span class="kpi-subtext">Per 100,000 Population</span>
+        <!-- SECTION 2: DEMOGRAPHIC & GENDER RISK -->
+        <section id="sec-demographics" class="dashboard-section">
+            <div class="section-layout">
+                <article class="chart-card card-main">
+                    <div class="card-header">
+                        <h2 id="title-age-chart">INJURIES BY AGE GROUP</h2>
+                        <span class="tag">Vertical Column Chart (Q2)</span>
                     </div>
+                    <div id="chart-age" class="responsive-svg-container"></div>
+                </article>
 
+                <aside class="kpi-sidebar">
                     <div class="kpi-card gender-panel">
                         <span class="kpi-title">Gender Rate Disparity</span>
                         <div class="gender-split">
@@ -241,49 +186,54 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Right Column -->
-                <div class="grid-col">
-                    <article class="chart-card card-full-height">
-                        <div class="card-header">
-                            <h2>INJURY RATE BY AGE GROUP (PER 100K POPULATION)</h2>
-                            <span class="tag">Column Chart (Rate Q2)</span>
-                        </div>
-                        <div id="chart-age-rate" class="responsive-svg-container"></div>
-                    </article>
-                </div>
-
+                </aside>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- TAB 3: GLOSSARY & DATA INFORMATION VIEW -->
-        <!-- ================================================================= -->
-        <section id="view-glossary" class="dashboard-view">
-            <div class="glossary-wrapper">
-                <h2>Data Governance, Definitions & Methodology Glossary</h2>
-                <p class="glossary-intro">Explanatory definitions and administrative data governance constraints derived from the AIHW National Hospital Morbidity Database (NHMD) and BITRE hospitalisation series.</p>
+        <!-- SECTION 3: GEOGRAPHIC REMOTENESS & ROAD USERS -->
+        <section id="sec-remoteness-user" class="dashboard-section">
+            <div class="grid-2col">
+                <article class="chart-card">
+                    <div class="card-header">
+                        <h2 id="title-remoteness-chart">INJURIES BY REMOTENESS ZONE</h2>
+                        <span class="tag">Horizontal Bar Chart (Q3)</span>
+                    </div>
+                    <div id="chart-remoteness" class="responsive-svg-container"></div>
+                </article>
 
+                <article class="chart-card">
+                    <div class="card-header">
+                        <h2 id="title-user-chart">INJURIES BY ROAD USER TYPE</h2>
+                        <span class="tag">Bar Chart (Q4)</span>
+                    </div>
+                    <div id="chart-user" class="responsive-svg-container"></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 4: GLOSSARY & DATA GOVERNANCE -->
+        <section id="sec-glossary" class="dashboard-section">
+            <div class="glossary-wrapper">
+                <h2>Data Governance, Definitions & Policy Glossary</h2>
                 <div class="glossary-grid">
                     <div class="glossary-card">
                         <h3>Hospitalised Injuries</h3>
-                        <p>Refers strictly to patients admitted to a hospital facility following a road crash who were discharged alive. Excludes pre-hospital fatalities and non-admitted emergency department treatments.</p>
+                        <p>Patients formally admitted to an Australian hospital following a road crash and discharged alive. Excludes pre-hospital fatalities and emergency-only cases.</p>
                     </div>
 
                     <div class="glossary-card">
                         <h3>Bed Days</h3>
-                        <p>Total duration of hospital stay measured in bed days, serving as an indicator of severe injury impact and healthcare system resource burden.</p>
+                        <p>Total duration of hospital stay in bed days, serving as an indicator of severe injury impact and healthcare system resource usage.</p>
                     </div>
 
                     <div class="glossary-card">
                         <h3>Administrative Series Breaks</h3>
-                        <p>Significant policy changes in hospital admission rules occurred in <strong>July 2012 (VIC)</strong> and <strong>June 2017 (NSW)</strong>, excluding patients treated solely in Emergency Observation units. Marked on line charts to prevent misinterpreting administrative drops as real safety gains.</p>
+                        <p>Policy changes in admission criteria occurred in <strong>July 2012 (VIC)</strong> and <strong>June 2017 (NSW)</strong>. Marked explicitly on line charts to prevent misinterpreting administrative drops as safety gains.</p>
                     </div>
 
                     <div class="glossary-card">
                         <h3>Remoteness Classification</h3>
-                        <p>Categorised using the ABS Australian Statistical Geography Standard (ASGS): <em>Major Cities</em>, <em>Regional</em>, and <em>Remote</em>.</p>
+                        <p>Categorised using ABS ASGS standards: <em>Major Cities</em>, <em>Regional</em>, <em>Remote</em>, and <em>Other or unknown</em>.</p>
                     </div>
 
                     <div class="glossary-card">
@@ -293,7 +243,7 @@
 
                     <div class="glossary-card">
                         <h3>Road User Categories</h3>
-                        <p>Classified under ICD-10-AM cause codes: Driver, Passenger, Motorcyclist, Pedal Cyclist, and Pedestrian.</p>
+                        <p>Classified under ICD-10-AM codes: Driver, Driver/Passenger, Motorcyclist, Passenger, Pedal cyclist, Pedestrian, and Other/Unknown.</p>
                     </div>
                 </div>
             </div>
