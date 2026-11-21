@@ -20,6 +20,12 @@ const hasActiveMultiFilters = () => {
            globalState.sex !== "ALL" || globalState.age !== "ALL" || globalState.counterparty !== "ALL";
 };
 
+const isMissingPopulationDenominator = (sexOverride = globalState.sex) => {
+    return globalState.metricMode === "rates" &&
+           globalState.remoteness !== "ALL" &&
+           (globalState.age !== "ALL" || sexOverride !== "ALL");
+};
+
 // Core Dashboard Render Controller
 const updateDashboard = () => {
     const isRateMode = globalState.metricMode === "rates";
@@ -55,18 +61,24 @@ const renderKPIs = (data, isRateMode) => {
     }
 
     const totalBedDays = d3.sum(data, d => d.bedDays);
-    const avgStay = (totalBedDays / totalInjuries).toFixed(1);
 
     const pop = getAgeSexPopulation(globalState.year, globalState.age, globalState.sex);
 
     if (isRateMode) {
-        const rate = pop > 0 ? ((totalInjuries / pop) * 100000).toFixed(1) : "0.0";
-        d3.select("#kpi-primary-val").text(rate);
+        if (isMissingPopulationDenominator()) {
+            d3.select("#kpi-primary-val").text("N/A");
+            d3.select("#kpi-primary-sub").text("No matching population data");
+        } else {
+            const rate = pop > 0 ? ((totalInjuries / pop) * 100000).toFixed(1) : "0.0";
+            d3.select("#kpi-primary-val").text(rate);
+            d3.select("#kpi-primary-sub").text("Per 100,000 Population");
+        }
     } else {
         d3.select("#kpi-primary-val").text(d3.format(",")(totalInjuries));
+        d3.select("#kpi-primary-sub").text("Selected Context Volume");
     }
 
-    d3.select("#kpi-bed-days").text(avgStay);
+    d3.select("#kpi-bed-days").text(d3.format(",")(totalBedDays));
 
     const maleInjuries = d3.sum(data.filter(d => d.sex === "Male"), d => d.hospitalisations);
     const femaleInjuries = d3.sum(data.filter(d => d.sex === "Female"), d => d.hospitalisations);
@@ -74,8 +86,12 @@ const renderKPIs = (data, isRateMode) => {
     const malePop = getAgeSexPopulation(globalState.year, globalState.age, "Male");
     const femalePop = getAgeSexPopulation(globalState.year, globalState.age, "Female");
 
-    const maleRate = malePop > 0 ? ((maleInjuries / malePop) * 100000).toFixed(1) : "0.0";
-    const femaleRate = femalePop > 0 ? ((femaleInjuries / femalePop) * 100000).toFixed(1) : "0.0";
+    const maleRate = isMissingPopulationDenominator("Male")
+        ? "N/A"
+        : (malePop > 0 ? ((maleInjuries / malePop) * 100000).toFixed(1) : "0.0");
+    const femaleRate = isMissingPopulationDenominator("Female")
+        ? "N/A"
+        : (femalePop > 0 ? ((femaleInjuries / femalePop) * 100000).toFixed(1) : "0.0");
 
     d3.select("#kpi-male-rate").text(maleRate);
     d3.select("#kpi-female-rate").text(femaleRate);

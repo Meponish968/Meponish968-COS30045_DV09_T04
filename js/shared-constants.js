@@ -172,10 +172,14 @@ const getRemotenessPopulation = (year, remoteness) => {
         if (sum > 0) return sum;
     }
 
-    return d3.sum(targetYears, yr => (POPULATION_BY_YEAR[yr] || 25688079) * 0.25);
+    return 0;
 };
 
 const getAgeSexPopulation = (year, ageGroup, sex) => {
+    if (globalState.remoteness !== "ALL" && (ageGroup !== "ALL" || sex !== "ALL")) {
+        return 0;
+    }
+
     const targetYears = year === "ALL" ? DASHBOARD_CATEGORIES.years : [year];
     const normAge = ageGroup === "ALL" ? "ALL" : normalizeAgeGroup(ageGroup);
 
