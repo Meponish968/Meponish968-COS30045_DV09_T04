@@ -19,29 +19,34 @@
         </div>
 
         <!-- Section Navigation Tabs -->
-        <nav class="view-switcher" role="tablist">
-            <button type="button" class="tab-btn active" data-view="sec-overview" role="tab" aria-selected="true">1. Overview & Trends</button>
-            <button type="button" class="tab-btn" data-view="sec-demographics" role="tab" aria-selected="false">2. Demographics & Gender</button>
-            <button type="button" class="tab-btn" data-view="sec-remoteness-user" role="tab" aria-selected="false">3. Remoteness & Road Users</button>
-            <button type="button" class="tab-btn" data-view="sec-glossary" role="tab" aria-selected="false">Glossary & Info</button>
+        <nav class="view-switcher" role="tablist" aria-label="Dashboard Storyboard Sections">
+            <button type="button" class="tab-btn active" data-view="sec-overview" role="tab" aria-selected="true" aria-controls="sec-overview">1. Overview & Trends</button>
+            <button type="button" class="tab-btn" data-view="sec-demographics" role="tab" aria-selected="false" aria-controls="sec-demographics">2. Demographics & Gender</button>
+            <button type="button" class="tab-btn" data-view="sec-remoteness-user" role="tab" aria-selected="false" aria-controls="sec-remoteness-user">3. Remoteness & Road Users</button>
+            <button type="button" class="tab-btn" data-view="sec-glossary" role="tab" aria-selected="false" aria-controls="sec-glossary">Glossary & Info</button>
         </nav>
     </header>
 
-    <!-- 2. Global Filter Toolbar + In-Place Metric Toggle Switch -->
-    <section class="filter-toolbar">
-        
+    <!-- Onboarding Instruction Banner -->
+    <aside class="onboarding-banner" role="note" aria-label="Interaction Instructions">
+        <p>To explore this dataset, click buttons, mouse over, or navigate using the tab key.</p>
+    </aside>
+
+    <!-- 2. Global Filter Toolbar + Metric Mode Toggle Switch -->
+    <section class="filter-toolbar" aria-label="Global Filters and Metric Controls">
+
         <!-- Metric Mode Toggle Switch (Counts vs Rates per 100k) -->
-        <div class="metric-toggle-group">
+        <div class="metric-toggle-group" role="group" aria-label="Metric Mode">
             <span class="toggle-label">Metric Mode:</span>
             <div class="toggle-buttons">
-                <button type="button" id="btn-mode-counts" class="btn-toggle active" data-mode="counts">Raw Counts</button>
-                <button type="button" id="btn-mode-rates" class="btn-toggle" data-mode="rates">Rates per 100k</button>
+                <button type="button" id="btn-mode-counts" class="btn-toggle active" data-mode="counts" aria-pressed="true">Raw Counts</button>
+                <button type="button" id="btn-mode-rates" class="btn-toggle" data-mode="rates" aria-pressed="false">Rates per 100k</button>
             </div>
         </div>
 
-        <div class="divider"></div>
+        <div class="divider" aria-hidden="true"></div>
 
-        <!-- 6 Global Filter Dropdowns (English Cleaned) -->
+        <!-- 6 Global Filter Dropdowns -->
         <div class="filter-group">
             <label for="filter-year">Year:</label>
             <select id="filter-year" class="filter-select">
@@ -129,11 +134,11 @@
         <button type="button" id="btn-reset-filters" class="btn-reset">RESET FILTERS</button>
     </section>
 
-    <!-- 3. Main Sectional Narrative Container -->
+    <!-- 3. Main Narrative Sections -->
     <main class="dashboard-body">
 
         <!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
-        <section id="sec-overview" class="dashboard-section active">
+        <section id="sec-overview" class="dashboard-section active" role="tabpanel">
             <div class="section-layout">
                 <article class="chart-card card-main">
                     <div class="card-header">
@@ -143,7 +148,7 @@
                     <div id="chart-trend" class="responsive-svg-container"></div>
                 </article>
 
-                <aside class="kpi-sidebar">
+                <aside class="kpi-sidebar" aria-label="Primary Summary Metrics">
                     <div class="kpi-card highlight-card">
                         <span id="kpi-primary-label" class="kpi-title">Total Hospitalised Injuries</span>
                         <span id="kpi-primary-val" class="kpi-number">--</span>
@@ -160,7 +165,7 @@
         </section>
 
         <!-- SECTION 2: DEMOGRAPHIC & GENDER RISK -->
-        <section id="sec-demographics" class="dashboard-section">
+        <section id="sec-demographics" class="dashboard-section" role="tabpanel">
             <div class="section-layout">
                 <article class="chart-card card-main">
                     <div class="card-header">
@@ -170,17 +175,17 @@
                     <div id="chart-age" class="responsive-svg-container"></div>
                 </article>
 
-                <aside class="kpi-sidebar">
+                <aside class="kpi-sidebar" aria-label="Gender Risk Metrics">
                     <div class="kpi-card gender-panel">
                         <span class="kpi-title">Gender Rate Disparity</span>
                         <div class="gender-split">
                             <div class="gender-box male">
-                                <span class="gender-icon">♂</span>
+                                <span class="gender-icon" aria-hidden="true">♂</span>
                                 <span class="gender-label">Male Rate</span>
                                 <span id="kpi-male-rate" class="gender-val">--</span>
                             </div>
                             <div class="gender-box female">
-                                <span class="gender-icon">♀</span>
+                                <span class="gender-icon" aria-hidden="true">♀</span>
                                 <span class="gender-label">Female Rate</span>
                                 <span id="kpi-female-rate" class="gender-val">--</span>
                             </div>
@@ -191,7 +196,7 @@
         </section>
 
         <!-- SECTION 3: GEOGRAPHIC REMOTENESS & ROAD USERS -->
-        <section id="sec-remoteness-user" class="dashboard-section">
+        <section id="sec-remoteness-user" class="dashboard-section" role="tabpanel">
             <div class="grid-2col">
                 <article class="chart-card">
                     <div class="card-header">
@@ -211,48 +216,99 @@
             </div>
         </section>
 
-        <!-- SECTION 4: GLOSSARY & DATA GOVERNANCE -->
-        <section id="sec-glossary" class="dashboard-section">
-            <div class="glossary-wrapper">
-                <h2>Data Governance, Definitions & Policy Glossary</h2>
-                <div class="glossary-grid">
-                    <div class="glossary-card">
-                        <h3>Hospitalised Injuries</h3>
-                        <p>Patients formally admitted to an Australian hospital following a road crash and discharged alive. Excludes pre-hospital fatalities and emergency-only cases.</p>
-                    </div>
+<section id="sec-glossary" class="dashboard-section" role="tabpanel" aria-labelledby="tab-glossary">
+    <div class="glossary-wrapper">
+        <div class="glossary-header">
+            <h2>Data Governance, Definitions and Policy Glossary</h2>
+            <p class="glossary-intro">
+                This visual analytics platform brings together open-access road crash hospitalisation data from Australian government health sources. Below are the core definitions, coding standards, policy series break notes, and links to data custodians.
+            </p>
+        </div>
 
-                    <div class="glossary-card">
-                        <h3>Bed Days</h3>
-                        <p>Total duration of hospital stay in bed days, serving as an indicator of severe injury impact and healthcare system resource usage.</p>
-                    </div>
+        <div class="glossary-grid">
+            <article class="glossary-card">
+                <div class="card-badge">Definition and Standard</div>
+                <h3>Hospitalised Injuries (ICD-10-AM)</h3>
+                <p>
+                    Non-fatal injuries resulting in formal hospital admission where the patient was discharged alive. Pre-hospital deaths and emergency department visits without formal admission are excluded. External causes follow the International Statistical Classification of Diseases and Related Health Problems, Tenth Revision, Australian Modification (ICD-10-AM).
+                </p>
+                <a href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury" target="_blank" rel="noopener noreferrer" class="source-link">
+                    BITRE Data Dictionary and Hospitalised Injury Series
+                </a>
+            </article>
 
-                    <div class="glossary-card">
-                        <h3>Administrative Series Breaks</h3>
-                        <p>Policy changes in admission criteria occurred in <strong>July 2012 (VIC)</strong> and <strong>June 2017 (NSW)</strong>. Marked explicitly on line charts to prevent misinterpreting administrative drops as safety gains.</p>
-                    </div>
+            <article class="glossary-card">
+                <div class="card-badge">Impact Metric</div>
+                <h3>Total Bed Days and Care Duration</h3>
+                <p>
+                    Total patient days spent in hospital care, used as a measure of injury severity and hospital resource demand. Internal ward transfers within a hospital are grouped under primary admission rules to prevent double-counting.
+                </p>
+                <a href="https://meteor.aihw.gov.au/content/394352" target="_blank" rel="noopener noreferrer" class="source-link">
+                    AIHW National Hospital Morbidity Database Metadata
+                </a>
+            </article>
 
-                    <div class="glossary-card">
-                        <h3>Remoteness Classification</h3>
-                        <p>Categorised using ABS ASGS standards: <em>Major Cities</em>, <em>Regional</em>, <em>Remote</em>, and <em>Other or unknown</em>.</p>
-                    </div>
+            <article class="glossary-card alert-border">
+                <div class="card-badge alert-badge">Policy Series Breaks</div>
+                <h3>Administrative Series Breaks (2012 and 2017)</h3>
+                <p>
+                    Trend breaks occur because of changes to state hospital admission rules:
+                </p>
+                <ul>
+                    <li><strong>July 2012 (Victoria):</strong> Excluded patients treated only in emergency observation units.</li>
+                    <li><strong>June 2017 (New South Wales):</strong> Applied similar emergency department exclusion rules.</li>
+                </ul>
+                <p>
+                    These rule changes caused visible drops in reported counts and should not be read as sudden road safety improvements.
+                </p>
+            </article>
 
-                    <div class="glossary-card">
-                        <h3>Population Rate Standardization</h3>
-                        <p>Calculated per 100,000 resident population using ABS estimated resident population statistics to eliminate geographical population density bias.</p>
-                    </div>
+            <article class="glossary-card">
+                <div class="card-badge">Geographic Classification</div>
+                <h3>Remoteness Area (ABS ASGS Standard)</h3>
+                <p>
+                    Regions follow the Australian Bureau of Statistics (ABS) Australian Statistical Geography Standard (ASGS) Edition 3. Records are grouped by patient usual residence into Major Cities, Regional (Inner and Outer), Remote (Very Remote), and Other or unknown.
+                </p>
+                <a href="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/remoteness-structure" target="_blank" rel="noopener noreferrer" class="source-link">
+                    ABS ASGS Edition 3 Remoteness Structure
+                </a>
+            </article>
 
-                    <div class="glossary-card">
-                        <h3>Road User Categories</h3>
-                        <p>Classified under ICD-10-AM codes: Driver, Driver/Passenger, Motorcyclist, Passenger, Pedal cyclist, Pedestrian, and Other/Unknown.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+            <article class="glossary-card">
+                <div class="card-badge">Statistical Standardization</div>
+                <h3>Population Rate Standardization (Per 100k)</h3>
+                <p>
+                    Crude hospitalisation rates are calculated per 100,000 residents using ABS 30 June Estimated Resident Population (ERP) figures:
+                </p>
+                <p>
+                    <code class="math-code">Rate per 100k = (Hospitalisations / Population Denominator) * 100,000</code>
+                </p>
+                <p>
+                    Standardising by population accounts for differences in population size between Major Cities and Remote areas.
+                </p>
+            </article>
 
-    </main>
+            <article class="glossary-card">
+                <div class="card-badge">Governance and Custodians</div>
+                <h3>Data Custodians and Governance</h3>
+                <p>
+                    Hospitalisation figures come from the Bureau of Infrastructure and Transport Research Economics (BITRE) and the Department of Infrastructure, Transport, Regional Development, Communications and the Arts (DITRDCA), drawing on the Australian Institute of Health and Welfare (AIHW) National Hospital Morbidity Database. Population figures come from the Australian Bureau of Statistics (ABS), with small counts grouped to protect patient privacy.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
 
-    <!-- D3.js v7 Core Script Load -->
+    <!-- Floating Global Tooltip Container -->
+    <div id="d3-tooltip" class="d3-tooltip" role="tooltip" style="opacity: 0;"></div>
+
+    <!-- Workshop Modular JS Script Sequence (Preserved per Workshop 5 & 6) -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/shared-constants.js"></script>
+    <script src="js/interactions.js"></script>
+    <script src="js/line-chart.js"></script>
+    <script src="js/age-column-chart.js"></script>
+    <script src="js/bar-charts.js"></script>
+    <script src="js/load-data.js"></script>
 </body>
 </html>
