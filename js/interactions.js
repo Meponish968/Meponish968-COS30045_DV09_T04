@@ -37,6 +37,7 @@ const updateDashboard = () => {
     renderAgeColumnChart(filteredMaster, isRateMode);
     renderRemotenessBarChart(filteredMaster, isRateMode);
     renderRoadUserBarChart(filteredMaster, isRateMode);
+    if (typeof updateNarrative === "function") updateNarrative(filteredMaster, isRateMode);
 };
 
 // KPI Render Logic
@@ -139,13 +140,19 @@ const activateTab = (tabButtonNode) => {
 
     d3.selectAll(".view-switcher .tab-btn")
         .classed("active", false)
-        .attr("aria-selected", false);
+        .attr("aria-selected", false)
+        .attr("tabindex", -1);
 
     btn.classed("active", true)
-        .attr("aria-selected", true);
+        .attr("aria-selected", true)
+        .attr("tabindex", 0);
 
-    d3.selectAll(".dashboard-section").classed("active", false);
-    d3.select(`#${targetView}`).classed("active", true);
+    d3.selectAll("main > .dashboard-section").classed("active", false).attr("hidden", true);
+    d3.select(`#${targetView}`).classed("active", true).attr("hidden", null);
+    const exploring = targetView === "sec-explore";
+    d3.select(".filter-toolbar").attr("hidden", exploring ? null : true);
+    d3.select(".onboarding-banner").attr("hidden", exploring ? null : true);
+    hideTooltip();
 };
 
 // Event Handlers & Interactivity Bindings
@@ -159,7 +166,11 @@ const setupInteractivity = () => {
         })
         .on("keydown", function(event) {
             const currentIndex = tabNodes.indexOf(this);
-            if (event.key === "ArrowRight") {
+            if (event.key === "Home" || event.key === "End") {
+                event.preventDefault();
+                const target = event.key === "Home" ? tabNodes[0] : tabNodes[tabNodes.length - 1];
+                target.focus(); activateTab(target);
+            } else if (event.key === "ArrowRight") {
                 event.preventDefault();
                 const next = tabNodes[(currentIndex + 1) % tabNodes.length];
                 next.focus();
@@ -174,6 +185,12 @@ const setupInteractivity = () => {
                 activateTab(this);
             }
         });
+
+    // GenAI-assisted: context links open the existing glossary tab.
+    d3.selectAll("[data-open-glossary]").on("click", () => {
+        const glossaryTab = d3.select("#tab-glossary").node();
+        if (glossaryTab) { activateTab(glossaryTab); glossaryTab.focus(); }
+    });
 
     // Metric Mode Toggle Switch
     d3.selectAll(".metric-toggle-group .btn-toggle").on("click", function() {

@@ -94,7 +94,7 @@ const DASHBOARD_CATEGORIES = {
 };
 
 const globalState = {
-    activeSection: "sec-overview",
+    activeSection: "sec-explore",
     metricMode: "counts",
     year: "ALL",
     remoteness: "ALL",

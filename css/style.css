@@ -512,3 +512,63 @@ body {
 }
 /* GenAI-assisted regression fix: expose context and unavailable-value notes. */
 .chart-note { color: #334155; font-size: 0.875rem; line-height: 1.5; margin: 0.75rem 0 0; }
+
+/* GenAI-assisted V2: a reading journey with three chart chapters and a separate glossary. */
+html { scroll-behavior: smooth; }
+[hidden] { display: none !important; }
+body { font-size: 1rem; }
+a, .text-button { color: #1f5c99; }
+a:hover, .text-button:hover { text-decoration-thickness: 2px; }
+button:focus-visible, a:focus-visible, select:focus-visible {
+    outline: 3px solid #b7791f; outline-offset: 4px;
+}
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 1000; padding: 0.8rem; background: white; }
+.skip-link:focus { top: 0.6rem; }
+.filter-toolbar { position: sticky; top: 0; z-index: 20; box-shadow: 0 3px 10px #16365d12; }
+.filter-toolbar label, .toggle-label, .filter-select, .btn-toggle, .btn-reset, .tab-btn { font-size: 0.875rem; }
+.story-intro { padding: 1.75rem 0 0.5rem; max-width: 65rem; }
+.eyebrow { color: #236b70; text-transform: uppercase; letter-spacing: .08em; font-size: .875rem; font-weight: 750; margin: 0 0 .5rem; }
+.story-intro h2 { color: var(--navy); font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; margin: .4rem 0 1rem; }
+.story-intro > p:not(.eyebrow), .story-heading > p:not(.eyebrow) { max-width: 55rem; line-height: 1.7; }
+.story-jumps { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.story-jumps a { padding: .65rem 1rem; background: white; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; font-size: .95rem; }
+.selection-context { padding: 1rem; border-left: 4px solid #2c7a7b; background: #e8f2f3; font-size: .925rem; overflow-wrap: anywhere; }
+.story-section { display: block; padding: 2.5rem 0; border-bottom: 1px solid #cbd5e1; scroll-margin-top: 11rem; }
+.story-heading { margin-bottom: 1.5rem; }
+.story-heading h2, .story-footer h2 { color: var(--navy); font-size: 1.6rem; line-height: 1.3; margin: .4rem 0 .75rem; }
+.story-heading h2:focus { outline: none; }
+.chart-units { font-size: .875rem; color: #475569; margin: 0 0 .75rem; line-height: 1.5; }
+.chart-note { font-size: .875rem; }
+.insight-box { margin-top: 1.25rem; border-left: 4px solid #2c7a7b; background: #e8f2f3; padding: 1rem 1.25rem; }
+.insight-box h3 { margin: 0 0 .5rem; color: #1a365d; font-size: 1rem; }
+.insight-box p, .story-transition, .story-footer p { line-height: 1.7; margin: .4rem 0; }
+.story-transition { padding-top: 1rem; max-width: 65rem; }
+.story-footer { padding: 2rem 0; max-width: 65rem; }
+.text-button { font: inherit; border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; text-align: left; }
+.card-header h2 { font-size: 1rem; }
+.tag { font-size: .8rem; }
+#sec-remoteness-user .responsive-svg-container { min-height: 0; }
+#sec-remoteness-user .responsive-svg-container svg { min-height: 0; }
+#sec-remoteness-user .grid-2col { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
+.glossary-card p, .glossary-intro { font-size: 1rem; line-height: 1.7; }
+@media (max-width: 1000px) {
+    .section-layout { grid-template-columns: minmax(0, 1fr); }
+    .kpi-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #sec-remoteness-user .grid-2col { grid-template-columns: minmax(0, 1fr); }
+    .story-section { scroll-margin-top: 13rem; }
+}
+@media (max-width: 600px) {
+    .filter-toolbar { position: static; }
+    .dashboard-body { padding: 1rem; }
+    .story-section { scroll-margin-top: 1rem; padding: 1.75rem 0; }
+    .story-intro { padding-top: 1rem; }
+    .kpi-sidebar { grid-template-columns: minmax(0, 1fr); }
+    .chart-card { padding: 1rem; }
+    .card-header { flex-wrap: wrap; }
+    .tag { display: none; }
+    .responsive-svg-container { min-height: 0; overflow-x: auto; }
+    .responsive-svg-container svg { min-width: 570px; }
+    .story-jumps { flex-direction: column; }
+    .story-jumps a { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

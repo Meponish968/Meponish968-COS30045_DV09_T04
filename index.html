@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- GenAI-assisted fixes: metric wording, chart context notes and main closing tag. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +8,7 @@
 </head>
 <body>
 
-    <!-- 1. Header & Navigation Bar -->
+    <a class="skip-link" href="#sec-overview">Skip to the charts</a><!-- 1. Header & Navigation Bar -->
     <header class="header-bar">
         <div class="branding-area">
             <div class="gov-badge">BITRE / DITRDCA</div>
@@ -20,17 +19,13 @@
         </div>
 
         <!-- Section Navigation Tabs -->
-        <nav class="view-switcher" role="tablist" aria-label="Dashboard Storyboard Sections">
-            <button type="button" class="tab-btn active" data-view="sec-overview" role="tab" aria-selected="true" aria-controls="sec-overview">1. Overview & Trends</button>
-            <button type="button" class="tab-btn" data-view="sec-demographics" role="tab" aria-selected="false" aria-controls="sec-demographics">2. Demographics & Gender</button>
-            <button type="button" class="tab-btn" data-view="sec-remoteness-user" role="tab" aria-selected="false" aria-controls="sec-remoteness-user">3. Remoteness & Road Users</button>
-            <button type="button" class="tab-btn" data-view="sec-glossary" role="tab" aria-selected="false" aria-controls="sec-glossary">Glossary & Info</button>
-        </nav>
+        <nav class="view-switcher" role="tablist" aria-label="Main website sections">
+            <button type="button" id="tab-explore" class="tab-btn active" data-view="sec-explore" role="tab" aria-selected="true" aria-controls="sec-explore">Explore the Data</button><button type="button" id="tab-glossary" class="tab-btn" data-view="sec-glossary" role="tab" aria-selected="false" aria-controls="sec-glossary" tabindex="-1">Glossary &amp; Sources</button></nav>
     </header>
 
     <!-- Onboarding Instruction Banner -->
     <aside class="onboarding-banner" role="note" aria-label="Interaction Instructions">
-        <p>To explore this dataset, click buttons, mouse over, or navigate using the tab key.</p>
+        <p>Follow the story from annual trends to population groups and road users. Use the shared filters to explore your own questions.</p>
     </aside>
 
     <!-- 2. Global Filter Toolbar + Metric Mode Toggle Switch -->
@@ -138,15 +133,14 @@
     <!-- 3. Main Narrative Sections -->
     <main class="dashboard-body">
 
-        <!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
-        <section id="sec-overview" class="dashboard-section active" role="tabpanel">
-            <div class="section-layout">
+        <section id="sec-explore" class="dashboard-section active" role="tabpanel" aria-labelledby="tab-explore"><div class="story-intro"><p class="eyebrow">Australia · 2011–2021</p><h2>Understanding the burden beyond the headline count</h2><p>Hospitalisation counts show the volume of recorded injuries. Population rates put those counts in context. Explore how the picture changes over time, across age groups and between areas of residence.</p><nav class="story-jumps" aria-label="Jump to a chapter"><a href="#sec-overview">Trends over time</a><a href="#sec-demographics">Age and sex</a><a href="#sec-remoteness-user">Remoteness and road users</a></nav><p id="selection-context" class="selection-context" role="status" aria-live="polite"></p></div><section id="sec-overview" class="story-section" aria-labelledby="sec-overview-heading">
+            <header class="story-heading"><p class="eyebrow">Trends over time</p><h2 id="sec-overview-heading" tabindex="-1">How has the hospitalisation burden changed?</h2><p>Start with the annual trend, then compare counts with population rates. The two measures answer different questions: how many cases were recorded, and how frequent were they relative to population size?</p></header><div class="section-layout">
                 <article class="chart-card card-main">
                     <div class="card-header">
                         <h2 id="title-trend-chart">ANNUAL HOSPITALISED INJURIES (2011–2021)</h2>
                         <span class="tag">Line Chart (Q1)</span>
                     </div>
-                    <div id="chart-trend" class="responsive-svg-container"></div>
+                    <p class="chart-units" id="chart-trend-units">Recorded hospitalisation cases</p><div id="chart-trend" class="responsive-svg-container" aria-describedby="chart-trend-units"></div>
                     <p class="chart-note">The trend retains 2011–2021 for the other active filters. Year selection highlights a point and filters the KPIs and comparison charts. Gaps mean no matching records or no suitable denominator, not confirmed zero. Colours mark changes in recording rules, not causes of changes in injuries.</p>
                 </article>
 
@@ -164,17 +158,16 @@
                     </div>
                 </aside>
             </div>
-        </section>
+        <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="trend-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">An overall trend can hide differences between population groups. Next, examine age and sex. <a href="#sec-demographics">Explore age and sex</a></p></section>
 
-        <!-- SECTION 2: DEMOGRAPHIC & GENDER RISK -->
-        <section id="sec-demographics" class="dashboard-section" role="tabpanel">
-            <div class="section-layout">
+        <section id="sec-demographics" class="story-section" aria-labelledby="sec-demographics-heading">
+            <header class="story-heading"><p class="eyebrow">Age and sex</p><h2 id="sec-demographics-heading" tabindex="-1">Who is represented in the hospitalisation counts?</h2><p>The national total brings together people from different age groups and sexes. Compare the groups below, remembering that the age bands cover different numbers of years and have different population sizes.</p></header><div class="section-layout">
                 <article class="chart-card card-main">
                     <div class="card-header">
                         <h2 id="title-age-chart">INJURIES BY AGE GROUP</h2>
                         <span class="tag">Vertical Column Chart (Q2)</span>
                     </div>
-                    <div id="chart-age" class="responsive-svg-container"></div>
+                    <p class="chart-units" id="chart-age-units">Recorded hospitalisation cases</p><div id="chart-age" class="responsive-svg-container" aria-describedby="chart-age-units"></div>
                     <p class="chart-note">Age groups differ in width and population size. Population rates are unavailable for unknown age/sex or a specific remoteness combined with age/sex. Missing categories remain in Count totals.</p>
                 </article>
 
@@ -196,17 +189,16 @@
                     </div>
                 </aside>
             </div>
-        </section>
+        <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="age-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">Demographic patterns describe one part of the story. Next, consider residence and road-user categories. <a href="#sec-remoteness-user">Explore remoteness and road users</a></p></section>
 
-        <!-- SECTION 3: GEOGRAPHIC REMOTENESS & ROAD USERS -->
-        <section id="sec-remoteness-user" class="dashboard-section" role="tabpanel">
-            <div class="grid-2col">
+        <section id="sec-remoteness-user" class="story-section" aria-labelledby="sec-remoteness-user-heading">
+            <header class="story-heading"><p class="eyebrow">Remoteness and road users</p><h2 id="sec-remoteness-user-heading" tabindex="-1">Does the largest count tell the whole story?</h2><p>Consider where patients usually live, then examine their role in the transport event. Switch to population rates to compare areas when a matching denominator is available.</p></header><div class="grid-2col">
                 <article class="chart-card">
                     <div class="card-header">
                         <h2 id="title-remoteness-chart">INJURIES BY REMOTENESS ZONE</h2>
                         <span class="tag">Horizontal Bar Chart (Q3)</span>
                     </div>
-                    <div id="chart-remoteness" class="responsive-svg-container"></div>
+                    <p class="chart-units" id="chart-remoteness-units">Recorded hospitalisation cases</p><div id="chart-remoteness" class="responsive-svg-container" aria-describedby="chart-remoteness-units"></div>
                     <p class="chart-note">Remoteness describes usual residence, not crash location. Rates are N/A when age or sex is selected because regional age/sex denominators are unavailable. Other or unknown has no population denominator.</p>
                 </article>
 
@@ -215,16 +207,19 @@
                         <h2 id="title-user-chart">INJURIES BY ROAD USER TYPE</h2>
                         <span class="tag">Bar Chart (Q4)</span>
                     </div>
-                    <div id="chart-user" class="responsive-svg-container"></div>
+                    <p class="chart-units" id="chart-user-units">Recorded hospitalisation cases</p><div id="chart-user" class="responsive-svg-container" aria-describedby="chart-user-units"></div>
                     <p class="chart-note">Rates use the matching resident population, not the number of road users or journeys. They do not measure risk per trip.</p>
                 </article>
             </div>
-        </section>
+        <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="region-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">These patterns describe recorded hospitalisations; they do not establish crash causes, fault or risk per journey. <button type="button" class="text-button" data-open-glossary="">Read definitions and limitations</button></p></section>
 
-<section id="sec-glossary" class="dashboard-section" role="tabpanel" aria-labelledby="tab-glossary">
+<footer class="story-footer"><h2>Read the findings in context</h2><p>The source records aggregated hospitalisation cases, not necessarily unique people. Population rates are crude: they are not adjusted for age structure or travel exposure. Counts remain available when suitable population denominators are missing.</p><p>Sources: BITRE/AIHW hospitalisation data and ABS population tables processed for this project. <button type="button" class="text-button" data-open-glossary="">View sources and definitions</button></p><a href="#sec-overview">Back to the trend</a></footer></section><!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
+        <!-- SECTION 2: DEMOGRAPHIC & GENDER RISK -->
+        <!-- SECTION 3: GEOGRAPHIC REMOTENESS & ROAD USERS -->
+        <section id="sec-glossary" class="dashboard-section" role="tabpanel" aria-labelledby="tab-glossary" hidden="">
     <div class="glossary-wrapper">
         <div class="glossary-header">
-            <h2>Data Governance, Definitions and Policy Glossary</h2>
+            <h2>Glossary, sources and data limitations</h2>
             <p class="glossary-intro">
                 This visual analytics platform brings together open-access road crash hospitalisation data from Australian government health sources. Below are the core definitions, coding standards, policy series break notes, and links to data custodians.
             </p>
@@ -245,9 +240,7 @@
             <article class="glossary-card">
                 <div class="card-badge">Impact Metric</div>
                 <h3>Total Bed Days and Care Duration</h3>
-                <p>
-                    Total patient days spent in hospital care, used as a measure of injury severity and hospital resource demand. Internal ward transfers within a hospital are grouped under primary admission rules to prevent double-counting.
-                </p>
+                <p>Total patient days recorded under the source bed-day counting rules. This describes hospital activity and is not an average length of stay. Cases and bed days follow different counting rules, so dividing the two is not presented as average care duration.</p>
                 <a href="https://meteor.aihw.gov.au/content/394352" target="_blank" rel="noopener noreferrer" class="source-link">
                     AIHW National Hospital Morbidity Database Metadata
                 </a>
@@ -263,9 +256,7 @@
                     <li><strong>July 2012 (Victoria):</strong> Excluded patients treated only in emergency observation units.</li>
                     <li><strong>June 2017 (New South Wales):</strong> Applied similar emergency department exclusion rules.</li>
                 </ul>
-                <p>
-                    These rule changes caused visible drops in reported counts and should not be read as sudden road safety improvements.
-                </p>
+                <p>These changes affect comparability across years. The chart marks the recording periods; the data alone do not establish why hospitalisation counts changed.</p>
             </article>
 
             <article class="glossary-card">
@@ -296,9 +287,7 @@
             <article class="glossary-card">
                 <div class="card-badge">Governance and Custodians</div>
                 <h3>Data Custodians and Governance</h3>
-                <p>
-                    Hospitalisation figures come from the Bureau of Infrastructure and Transport Research Economics (BITRE) and the Department of Infrastructure, Transport, Regional Development, Communications and the Arts (DITRDCA), drawing on the Australian Institute of Health and Welfare (AIHW) National Hospital Morbidity Database. Population figures come from the Australian Bureau of Statistics (ABS), with small counts grouped to protect patient privacy.
-                </p>
+                <p>Hospitalisation figures are supplied by BITRE/DITRDCA, drawing on AIHW hospital data. Population tables are from ABS. This project uses aggregated records and retains the source categories; it does not contain patient-level records. No additional small-cell suppression is implemented by this website.</p>
             </article>
         </div>
     </div>
@@ -316,6 +305,6 @@
     <script src="js/line-chart.js"></script>
     <script src="js/age-column-chart.js"></script>
     <script src="js/bar-charts.js"></script>
-    <script src="js/load-data.js"></script>
+    <script src="js/storytelling.js"></script><script src="js/load-data.js"></script>
 </body>
 </html>
