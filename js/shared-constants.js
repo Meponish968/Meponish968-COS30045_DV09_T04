@@ -1,3 +1,4 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Shared Constants & Global Data Store
 // File: js/shared-constants.js
@@ -11,12 +12,6 @@ const innerWidth = outerWidth - margin.left - margin.right;
 const innerHeight = outerHeight - margin.top - margin.bottom;
 const userInnerHeight = userChartOuterHeight - margin.top - margin.bottom;
 
-
-const POPULATION_BY_YEAR = {
-    "2011": 22340024, "2012": 22723626, "2013": 23117352, "2014": 23460676,
-    "2015": 23815995, "2016": 24190907, "2017": 24598933, "2018": 24982688,
-    "2019": 25364307, "2020": 25655289, "2021": 25688079
-};
 
 const POLICY_SERIES_BREAKS = [
     { year: "2012", label: "2012 VIC Admission Break" },
@@ -48,6 +43,7 @@ const BAR_COLORS = [
 const normalizeAgeGroup = (val) => {
     const v = String(val || "").trim();
     if (v === "75+" || v === "≥75" || v === ">=75") return "75+";
+    if (!v || v === "Missing" || v === "Unknown") return "Unknown";
     return v;
 };
 
@@ -149,47 +145,40 @@ const clearEmptyState = (containerId) => {
     d3.select(containerId).selectAll(".empty-state-text").remove();
 };
 
+// GenAI-assisted revision: match denominators to every selected population key.
+// ALL years uses sum(cases) / sum(annual populations), a pooled annual rate.
+const selectedYears = year => year === "ALL" ? DASHBOARD_CATEGORIES.years : [String(year)];
+const sumCompletePopulation = (rows, years, expectedPerYear) => {
+    if (!years.every(yr => {
+        const group = rows.filter(d => d.year === yr);
+        return group.length === expectedPerYear && group.every(d => Number.isFinite(d.population) && d.population > 0);
+    })) return 0;
+    return d3.sum(rows, d => d.population);
+};
 const getRemotenessPopulation = (year, remoteness) => {
-    const targetYears = year === "ALL" ? DASHBOARD_CATEGORIES.years : [year];
-    const normRem = remoteness === "ALL" ? "ALL" : normalizeRemoteness(remoteness);
-
-    if (normRem === "ALL") {
-        if (datasets.popRemoteness.length > 0) {
-            const sum = d3.sum(
-                datasets.popRemoteness.filter(d => targetYears.includes(d.year)),
-                d => d.population
-            );
-            if (sum > 0) return sum;
-        }
-        return d3.sum(targetYears, yr => POPULATION_BY_YEAR[yr] || 25688079);
-    }
-
-    if (datasets.popRemoteness.length > 0) {
-        const sum = d3.sum(
-            datasets.popRemoteness.filter(d => targetYears.includes(d.year) && d.remoteness === normRem),
-            d => d.population
-        );
-        if (sum > 0) return sum;
-    }
-
-    return 0;
+    if (remoteness === "ALL") return getAgeSexPopulation(year, "ALL", "ALL");
+    const years = selectedYears(year);
+    const region = normalizeRemoteness(remoteness);
+    const rows = datasets.popRemoteness.filter(d => years.includes(d.year) && d.remoteness === region);
+    return sumCompletePopulation(rows, years, 1);
 };
-
 const getAgeSexPopulation = (year, ageGroup, sex) => {
-    if (globalState.remoteness !== "ALL" && (ageGroup !== "ALL" || sex !== "ALL")) {
-        return 0;
-    }
-
-    const targetYears = year === "ALL" ? DASHBOARD_CATEGORIES.years : [year];
-    const normAge = ageGroup === "ALL" ? "ALL" : normalizeAgeGroup(ageGroup);
-
-    if (datasets.popAgeSex.length > 0) {
-        let filtered = datasets.popAgeSex.filter(d => targetYears.includes(d.year));
-        if (normAge !== "ALL") filtered = filtered.filter(d => d.ageGroup === normAge);
-        if (sex !== "ALL") filtered = filtered.filter(d => d.sex === sex);
-        const sum = d3.sum(filtered, d => d.population);
-        if (sum > 0) return sum;
-    }
-
-    return d3.sum(targetYears, yr => POPULATION_BY_YEAR[yr] || 25688079);
+    const years = selectedYears(year);
+    const age = ageGroup === "ALL" ? "ALL" : normalizeAgeGroup(ageGroup);
+    // No regional age-by-sex population table is available in this project.
+    if (globalState.remoteness !== "ALL" && (age !== "ALL" || sex !== "ALL")) return 0;
+    const rows = datasets.popAgeSex.filter(d => years.includes(d.year)
+        && (age === "ALL" || d.ageGroup === age) && (sex === "ALL" || d.sex === sex));
+    const expected = (age === "ALL" ? 7 : 1) * (sex === "ALL" ? 2 : 1);
+    return sumCompletePopulation(rows, years, expected);
 };
+const getSelectedPopulation = (year = globalState.year) => {
+    if (globalState.age !== "ALL" || globalState.sex !== "ALL") {
+        return getAgeSexPopulation(year, globalState.age, globalState.sex);
+    }
+    return getRemotenessPopulation(year, globalState.remoteness);
+};
+const metricValue = (count, population, isRateMode) =>
+    isRateMode ? (population > 0 ? count / population * 100000 : null) : count;
+const formatMetric = (value, isRateMode) => value === null ? "N/A" :
+    (isRateMode ? value.toFixed(1) : d3.format(",")(value));

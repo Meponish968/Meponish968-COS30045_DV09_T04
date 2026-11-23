@@ -1,12 +1,13 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045 Interactions, Handlers & Tooltips
 // File: js/interactions.js
 // =====================================================================
 
 // Master Filter Engine
-const filterMasterRecords = () => {
+const filterMasterRecords = ({ ignoreYear = false } = {}) => {
     return datasets.masterFilterable.filter(d => {
-        return (globalState.year === "ALL" || d.year === globalState.year) &&
+        return (ignoreYear || globalState.year === "ALL" || d.year === globalState.year) &&
                (globalState.remoteness === "ALL" || d.remoteness === globalState.remoteness) &&
                (globalState.roadUser === "ALL" || d.roadUser === globalState.roadUser) &&
                (globalState.sex === "ALL" || d.sex === globalState.sex) &&
@@ -15,20 +16,10 @@ const filterMasterRecords = () => {
     });
 };
 
-const hasActiveMultiFilters = () => {
-    return globalState.remoteness !== "ALL" || globalState.roadUser !== "ALL" ||
-           globalState.sex !== "ALL" || globalState.age !== "ALL" || globalState.counterparty !== "ALL";
-};
-
-const isMissingPopulationDenominator = (sexOverride = globalState.sex) => {
-    return globalState.metricMode === "rates" &&
-           globalState.remoteness !== "ALL" &&
-           (globalState.age !== "ALL" || sexOverride !== "ALL");
-};
-
 // Core Dashboard Render Controller
 const updateDashboard = () => {
     const isRateMode = globalState.metricMode === "rates";
+    hideTooltip();
     const filteredMaster = filterMasterRecords();
 
     // In-Place Title Updates
@@ -42,7 +33,7 @@ const updateDashboard = () => {
     d3.select("#kpi-primary-sub").text(isRateMode ? "Per 100,000 Population" : "Selected Context Volume");
 
     renderKPIs(filteredMaster, isRateMode);
-    renderTrendLineChart(filteredMaster, isRateMode);
+    renderTrendLineChart(filterMasterRecords({ ignoreYear: true }), isRateMode);
     renderAgeColumnChart(filteredMaster, isRateMode);
     renderRemotenessBarChart(filteredMaster, isRateMode);
     renderRoadUserBarChart(filteredMaster, isRateMode);
@@ -52,7 +43,7 @@ const updateDashboard = () => {
 const renderKPIs = (data, isRateMode) => {
     const totalInjuries = d3.sum(data, d => d.hospitalisations);
 
-    if (data.length === 0 || totalInjuries === 0) {
+    if (data.length === 0) {
         d3.select("#kpi-primary-val").text("N/A");
         d3.select("#kpi-bed-days").text("N/A");
         d3.select("#kpi-male-rate").text("N/A");
@@ -62,36 +53,24 @@ const renderKPIs = (data, isRateMode) => {
 
     const totalBedDays = d3.sum(data, d => d.bedDays);
 
-    const pop = getAgeSexPopulation(globalState.year, globalState.age, globalState.sex);
-
-    if (isRateMode) {
-        if (isMissingPopulationDenominator()) {
-            d3.select("#kpi-primary-val").text("N/A");
-            d3.select("#kpi-primary-sub").text("No matching population data");
-        } else {
-            const rate = pop > 0 ? ((totalInjuries / pop) * 100000).toFixed(1) : "0.0";
-            d3.select("#kpi-primary-val").text(rate);
-            d3.select("#kpi-primary-sub").text("Per 100,000 Population");
-        }
-    } else {
-        d3.select("#kpi-primary-val").text(d3.format(",")(totalInjuries));
-        d3.select("#kpi-primary-sub").text("Selected Context Volume");
-    }
-
+    const pop = getSelectedPopulation();
+    d3.select("#kpi-primary-val").text(formatMetric(metricValue(totalInjuries, pop, isRateMode), isRateMode));
+    d3.select("#kpi-primary-sub").text(isRateMode
+        ? (pop > 0 ? (globalState.year === "ALL" ? "Pooled annual rate per 100,000" : "Per 100,000 Population") : "N/A: no matching population denominator")
+        : "Selected Context Volume");
+    const bedDaysMissing = d3.sum(data, d => d.bedDaysMissingCount || 0);
     d3.select("#kpi-bed-days").text(d3.format(",")(totalBedDays));
-
-    const maleInjuries = d3.sum(data.filter(d => d.sex === "Male"), d => d.hospitalisations);
-    const femaleInjuries = d3.sum(data.filter(d => d.sex === "Female"), d => d.hospitalisations);
-
-    const malePop = getAgeSexPopulation(globalState.year, globalState.age, "Male");
-    const femalePop = getAgeSexPopulation(globalState.year, globalState.age, "Female");
-
-    const maleRate = isMissingPopulationDenominator("Male")
-        ? "N/A"
-        : (malePop > 0 ? ((maleInjuries / malePop) * 100000).toFixed(1) : "0.0");
-    const femaleRate = isMissingPopulationDenominator("Female")
-        ? "N/A"
-        : (femalePop > 0 ? ((femaleInjuries / femalePop) * 100000).toFixed(1) : "0.0");
+    d3.select("#kpi-bed-days-note").text(bedDaysMissing > 0
+        ? `Recorded bed days; ${bedDaysMissing} source values missing` : "Total recorded bed days");
+    const sexRate = sex => {
+        if (globalState.sex !== "ALL" && globalState.sex !== sex) return "N/A";
+        const rows = data.filter(d => d.sex === sex);
+        if (!rows.length) return "N/A";
+        return formatMetric(metricValue(d3.sum(rows, d => d.hospitalisations),
+            getAgeSexPopulation(globalState.year, globalState.age, sex), true), true);
+    };
+    const maleRate = sexRate("Male");
+    const femaleRate = sexRate("Female");
 
     d3.select("#kpi-male-rate").text(maleRate);
     d3.select("#kpi-female-rate").text(femaleRate);
@@ -127,11 +106,16 @@ const hideTooltip = () => {
 };
 
 // Zero-Record Empty State Safeguard
-const renderEmptyState = (containerId) => {
+const renderEmptyState = (containerId, message = "No hospitalisation data available for the selected filter combination") => {
+    hideTooltip();
     const g = d3.select(containerId).select(".inner-canvas");
     if (g.empty()) return;
 
+    g.selectAll("*").interrupt();
     g.select(".chart-content").selectAll("*").remove();
+    g.select(".x-axis").selectAll("*").remove();
+    g.select(".y-axis").selectAll("*").remove();
+    g.select(".grid-line").selectAll("*").remove();
     g.select(".annotation-layer").selectAll("*").remove();
     g.selectAll(".empty-state-text").remove();
 
@@ -140,7 +124,9 @@ const renderEmptyState = (containerId) => {
         .attr("x", innerWidth / 2)
         .attr("y", innerHeight / 2)
         .attr("text-anchor", "middle")
-        .text("No hospitalisation data available for the selected filter combination");
+        .attr("textLength", innerWidth - 12)
+        .attr("lengthAdjust", "spacingAndGlyphs")
+        .text(message);
 };
 
 // Helper to activate a storyboard tab

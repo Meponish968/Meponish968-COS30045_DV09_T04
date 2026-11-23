@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- GenAI-assisted fixes: metric wording, chart context notes and main closing tag. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -146,6 +147,7 @@
                         <span class="tag">Line Chart (Q1)</span>
                     </div>
                     <div id="chart-trend" class="responsive-svg-container"></div>
+                    <p class="chart-note">The trend retains 2011–2021 for the other active filters. Year selection highlights a point and filters the KPIs and comparison charts. Gaps mean no matching records or no suitable denominator, not confirmed zero. Colours mark changes in recording rules, not causes of changes in injuries.</p>
                 </article>
 
                 <aside class="kpi-sidebar" aria-label="Primary Summary Metrics">
@@ -158,7 +160,7 @@
                     <div class="kpi-card">
                         <span class="kpi-title">Total Bed Days</span>
                         <span id="kpi-bed-days" class="kpi-number">--</span>
-                        <span class="kpi-subtext">Bed Days / Admission</span>
+                        <span id="kpi-bed-days-note" class="kpi-subtext">Total recorded bed days</span>
                     </div>
                 </aside>
             </div>
@@ -173,6 +175,7 @@
                         <span class="tag">Vertical Column Chart (Q2)</span>
                     </div>
                     <div id="chart-age" class="responsive-svg-container"></div>
+                    <p class="chart-note">Age groups differ in width and population size. Population rates are unavailable for unknown age/sex or a specific remoteness combined with age/sex. Missing categories remain in Count totals.</p>
                 </article>
 
                 <aside class="kpi-sidebar" aria-label="Gender Risk Metrics">
@@ -204,6 +207,7 @@
                         <span class="tag">Horizontal Bar Chart (Q3)</span>
                     </div>
                     <div id="chart-remoteness" class="responsive-svg-container"></div>
+                    <p class="chart-note">Remoteness describes usual residence, not crash location. Rates are N/A when age or sex is selected because regional age/sex denominators are unavailable. Other or unknown has no population denominator.</p>
                 </article>
 
                 <article class="chart-card">
@@ -212,6 +216,7 @@
                         <span class="tag">Bar Chart (Q4)</span>
                     </div>
                     <div id="chart-user" class="responsive-svg-container"></div>
+                    <p class="chart-note">Rates use the matching resident population, not the number of road users or journeys. They do not measure risk per trip.</p>
                 </article>
             </div>
         </section>
@@ -275,8 +280,8 @@
             </article>
 
             <article class="glossary-card">
-                <div class="card-badge">Statistical Standardization</div>
-                <h3>Population Rate Standardization (Per 100k)</h3>
+                <div class="card-badge">Population-based Comparison</div>
+                <h3>Crude Hospitalisation Rate (Per 100k)</h3>
                 <p>
                     Crude hospitalisation rates are calculated per 100,000 residents using ABS 30 June Estimated Resident Population (ERP) figures:
                 </p>
@@ -284,7 +289,7 @@
                     <code class="math-code">Rate per 100k = (Hospitalisations / Population Denominator) * 100,000</code>
                 </p>
                 <p>
-                    Standardising by population accounts for differences in population size between Major Cities and Remote areas.
+                    Rates account for population size, but are not age-standardised or adjusted for travel exposure. Unavailable denominators are shown as N/A. With all years selected, the pooled annual rate divides total cases by the sum of annual populations.
                 </p>
             </article>
 
@@ -298,6 +303,8 @@
         </div>
     </div>
 </section>
+
+    </main>
 
     <!-- Floating Global Tooltip Container -->
     <div id="d3-tooltip" class="d3-tooltip" role="tooltip" style="opacity: 0;"></div>

@@ -1,3 +1,4 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Line Chart
 // File: js/line-chart.js
@@ -9,28 +10,16 @@ const renderTrendLineChart = (data, isRateMode) => {
 
     const years = DASHBOARD_CATEGORIES.years.slice(); // 2011 -> 2021 left-to-right
 
-    let aggregated = [];
-    if (!hasActiveMultiFilters() && datasets.annualTotals.length > 0) {
-        aggregated = years.map(yr => {
-            const row = datasets.annualTotals.find(d => d.year === yr);
-            const count = row ? row.hospitalisations : 0;
-            const pop = getAgeSexPopulation(yr, "ALL", "ALL");
-            return { year: yr, value: isRateMode && pop > 0 ? (count / pop) * 100000 : count, count: count };
-        });
-    } else {
-        aggregated = years.map(yr => {
-            const yrData = data.filter(d => d.year === yr);
-            const count = d3.sum(yrData, d => d.hospitalisations);
-            const pop = getAgeSexPopulation(yr, globalState.age, globalState.sex);
-            return { year: yr, value: isRateMode && pop > 0 ? (count / pop) * 100000 : count, count: count };
-        });
+    // GenAI-assisted fix: ignore Year for this historical context chart only.
+    const aggregated = years.map(year => {
+        const rows = data.filter(d => d.year === year);
+        const count = d3.sum(rows, d => d.hospitalisations);
+        return { year, count, value: rows.length ? metricValue(count, getSelectedPopulation(year), isRateMode) : null };
+    });
+    if (!data.length) { renderEmptyState("#chart-trend"); return; }
+    if (aggregated.every(d => d.value === null)) {
+        renderEmptyState("#chart-trend", "N/A: no matching population denominator. Use Raw Counts."); return;
     }
-
-    if (data.length === 0 || d3.sum(aggregated, d => d.value) === 0) {
-        renderEmptyState("#chart-trend");
-        return;
-    }
-
     clearEmptyState("#chart-trend");
 
     const hasSelectedYear = globalState.year !== "ALL";
@@ -59,6 +48,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .call(d3.axisLeft(yScale).ticks(4).tickFormat(isRateMode ? d3.format(",.0f") : d3.format(",")));
 
     const lineGen = d3.line()
+        .defined(d => d.value !== null)
         .x(d => xScale(d.year))
         .y(d => yScale(d.value))
         .curve(d3.curveMonotoneX);
@@ -99,7 +89,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .attr("d", d => lineGen(d.pts));
 
     const points = content.selectAll(".point-marker")
-        .data(aggregated, d => d.year);
+        .data(aggregated.filter(d => d.value !== null), d => d.year);
 
     points.exit().remove();
 
@@ -146,7 +136,7 @@ const renderTrendLineChart = (data, isRateMode) => {
     const annot = g.select(".annotation-layer");
     annot.selectAll("*").remove();
 
-    if (selectedPoint) {
+    if (selectedPoint && selectedPoint.value !== null) {
         const sx = xScale(selectedPoint.year);
         const sy = yScale(selectedPoint.value);
         const valText = isRateMode

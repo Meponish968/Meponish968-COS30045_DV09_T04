@@ -1,3 +1,4 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Multi-CSV Data Loader
 // File: js/load-data.js
@@ -56,6 +57,11 @@ const loadAllDatasets = () => {
         remoteRes,
         userCounterpartyRes
     ]) => {
+        if (!masterRes.ok || !masterRes.rows.length) {
+            d3.select(".dashboard-body").insert("p", ":first-child")
+                .attr("role", "alert").text("Hospitalisation data could not be loaded. Check the data folder and reload.");
+            return;
+        }
         const master = masterRes.rows;
         const popRemote = popRemoteRes.rows;
         const popAgeSex = popAgeSexRes.rows;
@@ -75,6 +81,7 @@ const loadAllDatasets = () => {
             roadUser: normalizeRoadUser(d.road_user ?? d["road user"] ?? d.Road_User ?? d["Road User"]),
             counterparty: String(d.counterparty ?? d.Counterparty ?? "").trim(),
             hospitalisations: parseNumber(d.hospitalisations ?? d.Hospitalisations ?? d.count, 0),
+            bedDaysMissingCount: parseNumber(d.bed_days_missing_count, 0),
             bedDays: parseNumber(d.bed_days ?? d["bed days"] ?? d.Bed_Days ?? d["Bed Days"], 0)
         }));
 
@@ -153,6 +160,7 @@ const loadAllDatasets = () => {
             populateSelectOptions("#filter-age", csvAgeGroups);
         }
 
+        populateSelectOptions("#filter-sex", Array.from(new Set(datasets.masterFilterable.map(d => d.sex))));
         setupInteractivity();
         updateDashboard();
     });

@@ -510,3 +510,5 @@ body {
 #sec-remoteness-user .responsive-svg-container svg {
     min-height: 390px;
 }
+/* GenAI-assisted regression fix: expose context and unavailable-value notes. */
+.chart-note { color: #334155; font-size: 0.875rem; line-height: 1.5; margin: 0.75rem 0 0; }

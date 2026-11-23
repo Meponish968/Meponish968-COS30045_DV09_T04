@@ -1,3 +1,4 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045 Vertical Age Group Column Chart
 // File: js/age-column-chart.js
@@ -9,40 +10,17 @@ const renderAgeColumnChart = (data, isRateMode) => {
 
     const ageGroups = DASHBOARD_CATEGORIES.ageGroups;
 
-    let aggregated = [];
-    if (!hasActiveMultiFilters() && datasets.ageGroup.length > 0) {
-        const yearSlice = datasets.ageGroup.filter(d => globalState.year === "ALL" || d.year === globalState.year);
-        aggregated = ageGroups.map((ag, idx) => {
-            const count = d3.sum(yearSlice.filter(d => d.ageGroup === ag), d => d.hospitalisations);
-            const pop = getAgeSexPopulation(globalState.year, ag, "ALL");
-            const isSelected = globalState.age === ag;
-            return {
-                ageGroup: ag,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#c53030" : BAR_COLORS[idx % BAR_COLORS.length]
-            };
-        });
-    } else {
-        aggregated = ageGroups.map((ag, idx) => {
-            const agData = data.filter(d => d.ageGroup === ag);
-            const count = d3.sum(agData, d => d.hospitalisations);
-            const pop = getAgeSexPopulation(globalState.year, ag, globalState.sex);
-            const isSelected = globalState.age === ag;
-            return {
-                ageGroup: ag,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#c53030" : BAR_COLORS[idx % BAR_COLORS.length]
-            };
-        });
+    const aggregated = ageGroups.map((ag, idx) => {
+        const rows = data.filter(d => d.ageGroup === ag);
+        const count = d3.sum(rows, d => d.hospitalisations);
+        return { ageGroup: ag, count,
+            value: rows.length ? metricValue(count, getAgeSexPopulation(globalState.year, ag, globalState.sex), isRateMode) : null,
+            color: globalState.age === ag ? "#c53030" : "#2b6cb0" };
+    });
+    if (!data.length) { renderEmptyState("#chart-age"); return; }
+    if (aggregated.every(d => d.value === null)) {
+        renderEmptyState("#chart-age", "N/A: no matching age/sex population for these filters."); return;
     }
-
-    if (data.length === 0 || d3.sum(aggregated, d => d.value) === 0) {
-        renderEmptyState("#chart-age");
-        return;
-    }
-
     clearEmptyState("#chart-age");
 
     const xScale = d3.scaleBand().domain(ageGroups).range([0, innerWidth]).padding(0.26);
@@ -63,7 +41,7 @@ const renderAgeColumnChart = (data, isRateMode) => {
 
     const content = g.select(".chart-content");
     const bars = content.selectAll(".bar-element")
-        .data(aggregated, d => d.ageGroup);
+        .data(aggregated.filter(d => d.value !== null), d => d.ageGroup);
 
     bars.exit().remove();
 

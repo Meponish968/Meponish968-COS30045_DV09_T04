@@ -1,3 +1,4 @@
+// GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045 Horizontal Bar Charts
 // File: js/bar-charts.js
@@ -9,40 +10,17 @@ const renderRemotenessBarChart = (data, isRateMode) => {
 
     const categories = DASHBOARD_CATEGORIES.remoteness;
 
-    let aggregated = [];
-    if (!hasActiveMultiFilters() && datasets.remoteness.length > 0) {
-        const yearSlice = datasets.remoteness.filter(d => globalState.year === "ALL" || d.year === globalState.year);
-        aggregated = categories.map((cat, idx) => {
-            const count = d3.sum(yearSlice.filter(d => d.remoteness === cat), d => d.hospitalisations);
-            const pop = getRemotenessPopulation(globalState.year, cat);
-            const isSelected = globalState.remoteness === cat;
-            return {
-                remoteness: cat,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#b7791f" : (REMOTENESS_COLORS[cat] || BAR_COLORS[idx % BAR_COLORS.length])
-            };
-        });
-    } else {
-        aggregated = categories.map((cat, idx) => {
-            const catData = data.filter(d => d.remoteness === cat);
-            const count = d3.sum(catData, d => d.hospitalisations);
-            const pop = getRemotenessPopulation(globalState.year, cat);
-            const isSelected = globalState.remoteness === cat;
-            return {
-                remoteness: cat,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#b7791f" : (REMOTENESS_COLORS[cat] || BAR_COLORS[idx % BAR_COLORS.length])
-            };
-        });
+    const aggregated = categories.map((cat, idx) => {
+        const rows = data.filter(d => d.remoteness === cat);
+        const count = d3.sum(rows, d => d.hospitalisations);
+        return { remoteness: cat, count,
+            value: rows.length ? metricValue(count, (globalState.age !== "ALL" || globalState.sex !== "ALL" ? 0 : getRemotenessPopulation(globalState.year, cat)), isRateMode) : null,
+            color: REMOTENESS_COLORS[cat] };
+    });
+    if (!data.length) { renderEmptyState("#chart-remoteness"); return; }
+    if (aggregated.every(d => d.value === null)) {
+        renderEmptyState("#chart-remoteness", "N/A: no matching population denominator. Use Raw Counts."); return;
     }
-
-    if (data.length === 0 || d3.sum(aggregated, d => d.value) === 0) {
-        renderEmptyState("#chart-remoteness");
-        return;
-    }
-
     clearEmptyState("#chart-remoteness");
 
     const yScale = d3.scaleBand().domain(categories).range([0, innerHeight]).padding(0.28);
@@ -62,7 +40,7 @@ const renderRemotenessBarChart = (data, isRateMode) => {
 
     const content = g.select(".chart-content");
     const bars = content.selectAll(".bar-element")
-        .data(aggregated, d => d.remoteness);
+        .data(aggregated.filter(d => d.value !== null), d => d.remoteness);
 
     bars.exit().remove();
 
@@ -101,7 +79,7 @@ const renderRemotenessBarChart = (data, isRateMode) => {
         .attr("width", d => Math.max(0, xScale(d.value)));
 
     const labels = content.selectAll(".bar-value-label")
-        .data(aggregated, d => d.remoteness);
+        .data(aggregated.filter(d => d.count > 0 || d.value !== null), d => d.remoteness);
 
     labels.exit().remove();
 
@@ -112,65 +90,44 @@ const renderRemotenessBarChart = (data, isRateMode) => {
         .attr("y", d => yScale(d.remoteness) + yScale.bandwidth() / 2 + 4)
         .merge(labels)
         .transition().duration(500).ease(d3.easeCubicInOut)
-        .attr("x", d => xScale(d.value) + 6)
+        .attr("x", d => d.value === null ? 6 : xScale(d.value) + 6)
         .attr("y", d => yScale(d.remoteness) + yScale.bandwidth() / 2 + 4)
-        .text(d => isRateMode ? d.value.toFixed(1) : d3.format(",")(d.count));
+        .text(d => formatMetric(d.value, isRateMode));
 };
 
 const renderRoadUserBarChart = (data, isRateMode) => {
     const g = allocateChartCanvas("#chart-user");
     if (!g) return;
 
+    d3.select("#chart-user svg").attr("viewBox", `0 0 ${outerWidth} ${userChartOuterHeight}`);
     const discoveredUsers = Array.from(new Set([
         ...DASHBOARD_CATEGORIES.roadUsers,
         ...datasets.roadUser.map(d => d.roadUser).filter(Boolean),
         ...data.map(d => d.roadUser).filter(Boolean)
     ]));
 
-    let aggregated = [];
-    if (!hasActiveMultiFilters() && datasets.roadUser.length > 0) {
-        const yearSlice = datasets.roadUser.filter(d => globalState.year === "ALL" || d.year === globalState.year);
-        aggregated = discoveredUsers.map((cat, idx) => {
-            const count = d3.sum(yearSlice.filter(d => d.roadUser === cat), d => d.hospitalisations);
-            const pop = getAgeSexPopulation(globalState.year, globalState.age, globalState.sex);
-            const isSelected = globalState.roadUser === cat;
-            return {
-                roadUser: cat,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#c53030" : BAR_COLORS[idx % BAR_COLORS.length]
-            };
-        });
-    } else {
-        aggregated = discoveredUsers.map((cat, idx) => {
-            const catData = data.filter(d => d.roadUser === cat);
-            const count = d3.sum(catData, d => d.hospitalisations);
-            const pop = getAgeSexPopulation(globalState.year, globalState.age, globalState.sex);
-            const isSelected = globalState.roadUser === cat;
-            return {
-                roadUser: cat,
-                value: isRateMode && pop > 0 ? (count / pop) * 100000 : count,
-                count: count,
-                color: isSelected ? "#c53030" : BAR_COLORS[idx % BAR_COLORS.length]
-            };
-        });
+    const aggregated = discoveredUsers.map((cat, idx) => {
+        const rows = data.filter(d => d.roadUser === cat);
+        const count = d3.sum(rows, d => d.hospitalisations);
+        return { roadUser: cat, count,
+            value: rows.length ? metricValue(count, getSelectedPopulation(), isRateMode) : null,
+            color: "#2b6cb0" };
+    });
+    if (!data.length) { renderEmptyState("#chart-user"); return; }
+    if (aggregated.every(d => d.value === null)) {
+        renderEmptyState("#chart-user", "N/A: no matching population denominator. Use Raw Counts."); return;
     }
-
-    if (data.length === 0 || d3.sum(aggregated, d => d.value) === 0) {
-        renderEmptyState("#chart-user");
-        return;
-    }
-
     clearEmptyState("#chart-user");
 
-    const yScale = d3.scaleBand().domain(discoveredUsers).range([0, innerHeight]).padding(0.22);
+    aggregated.sort((a, b) => b.count - a.count);
+    const yScale = d3.scaleBand().domain(aggregated.map(d => d.roadUser)).range([0, userInnerHeight]).padding(0.22);
     const maxVal = d3.max(aggregated, d => d.value) || 1;
     const xScale = d3.scaleLinear().domain([0, maxVal * 1.18]).range([0, innerWidth]);
 
     g.select(".grid-line").selectAll("*").remove();
 
     g.select(".x-axis")
-        .attr("transform", `translate(0, ${innerHeight})`)
+        .attr("transform", `translate(0, ${userInnerHeight})`)
         .transition().duration(500).ease(d3.easeCubicInOut)
         .call(d3.axisBottom(xScale).ticks(4).tickFormat(isRateMode ? d3.format(",.0f") : d3.format(",")));
 
@@ -180,7 +137,7 @@ const renderRoadUserBarChart = (data, isRateMode) => {
 
     const content = g.select(".chart-content");
     const bars = content.selectAll(".bar-element")
-        .data(aggregated, d => d.roadUser);
+        .data(aggregated.filter(d => d.value !== null), d => d.roadUser);
 
     bars.exit().remove();
 
@@ -219,7 +176,7 @@ const renderRoadUserBarChart = (data, isRateMode) => {
         .attr("width", d => Math.max(0, xScale(d.value)));
 
     const labels = content.selectAll(".bar-value-label")
-        .data(aggregated, d => d.roadUser);
+        .data(aggregated.filter(d => d.value !== null), d => d.roadUser);
 
     labels.exit().remove();
 
