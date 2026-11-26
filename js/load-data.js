@@ -1,3 +1,5 @@
+// AI prompt summary (V4, ChatGPT): apply Gia Khanh and Minh Hoang feedback with explicit rate units/periods, plain-language N/A recovery, category search, compact mobile filters and return-to-top; preserve source data and calculations.
+// AI prompt summary (ChatGPT, V3): fix viewport tooltips, source-driven filters including Train, keyboard/table access, explicit units and error handling; preserve CSVs and rate rules.
 // GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Multi-CSV Data Loader
@@ -20,7 +22,7 @@ const safeCsv = (path) => {
 
 const populateSelectOptions = (selectId, values) => {
     const sel = d3.select(selectId);
-    if (sel.empty() || values.length === 0) return;
+    if (sel.empty()) return;
 
     const currentVal = sel.property("value");
     sel.selectAll("option").remove();
@@ -33,8 +35,38 @@ const populateSelectOptions = (selectId, values) => {
     sel.property("value", values.includes(currentVal) ? currentVal : "ALL");
 };
 
+// V3: dropdowns reflect the master CSV, not an incomplete manually maintained list.
+const sourceCategories = (key, preferred = []) => {
+    const values = [...new Set(datasets.masterFilterable.map(row => row[key]).filter(Boolean))];
+    return [...preferred.filter(value => values.includes(value)),
+        ...values.filter(value => !preferred.includes(value)).sort((a, b) => a.localeCompare(b))];
+};
+
+// Search narrows the native option list without changing the active data filter.
+const roadUserSearchMatches = query => {
+    const search = String(query || "").trim().toLocaleLowerCase();
+    return DASHBOARD_CATEGORIES.roadUsers.filter(value => value.toLocaleLowerCase().includes(search));
+};
+const refreshRoadUserOptions = query => {
+    const matches = roadUserSearchMatches(query);
+    const selected = globalState.roadUser;
+    const visible = selected !== "ALL" && !matches.includes(selected) ? [selected, ...matches] : matches;
+    populateSelectOptions("#filter-roaduser", visible);
+    d3.select("#filter-roaduser").property("value", selected);
+    const retained = selected !== "ALL" && !matches.includes(selected);
+    d3.select("#roaduser-search-status").text(`${matches.length} matching road-user ${matches.length === 1 ? "category" : "categories"}.${retained ? ` Current selection retained: ${selected}.` : ""}`);
+};
+
+const showDataLoadFailure = message => {
+    d3.select("#data-load-status").attr("hidden", null).attr("role", "alert");
+    d3.select("#data-load-message").text(message);
+    d3.select("#btn-reload-data").attr("hidden", null);
+    d3.selectAll(".insight-box p").text("Data unavailable. Check your connection and use Reload page to try again.");
+    d3.selectAll(".kpi-number, .gender-val").text("N/A");
+};
+
 const loadAllDatasets = () => {
-    Promise.all([
+    return Promise.all([
         safeCsv("data/hospitalisations_filterable_final.csv"),
         safeCsv("data/population_remoteness_by_year.csv"),
         safeCsv("data/population_age_sex_by_year.csv"),
@@ -58,8 +90,7 @@ const loadAllDatasets = () => {
         userCounterpartyRes
     ]) => {
         if (!masterRes.ok || !masterRes.rows.length) {
-            d3.select(".dashboard-body").insert("p", ":first-child")
-                .attr("role", "alert").text("Hospitalisation data could not be loaded. Check the data folder and reload.");
+            showDataLoadFailure("Hospitalisation data could not be loaded. Check your connection and the data folder, then reload.");
             return;
         }
         const master = masterRes.rows;
@@ -142,28 +173,26 @@ const loadAllDatasets = () => {
             hospitalisations: parseNumber(d.hospitalisations ?? d.Hospitalisations, 0)
         }));
 
-        const csvRoadUsers = Array.from(new Set(
-            (datasets.roadUser.length > 0 ? datasets.roadUser : datasets.masterFilterable)
-                .map(d => d.roadUser)
-                .filter(Boolean)
-        ));
-        if (csvRoadUsers.length > 0) {
-            DASHBOARD_CATEGORIES.roadUsers = csvRoadUsers;
-            populateSelectOptions("#filter-roaduser", csvRoadUsers);
-        }
-
-        const csvAgeGroups = DASHBOARD_CATEGORIES.ageGroups.filter(ag =>
-            (datasets.ageGroup.length > 0 ? datasets.ageGroup : datasets.masterFilterable)
-                .some(d => d.ageGroup === ag)
-        );
-        if (csvAgeGroups.length > 0) {
-            populateSelectOptions("#filter-age", csvAgeGroups);
-        }
-
-        populateSelectOptions("#filter-sex", Array.from(new Set(datasets.masterFilterable.map(d => d.sex))));
+        DASHBOARD_CATEGORIES.roadUsers = sourceCategories("roadUser", DASHBOARD_CATEGORIES.roadUsers);
+        DASHBOARD_CATEGORIES.ageGroups = sourceCategories("ageGroup", DASHBOARD_CATEGORIES.ageGroups);
+        DASHBOARD_CATEGORIES.counterparty = sourceCategories("counterparty", DASHBOARD_CATEGORIES.counterparty);
+        populateSelectOptions("#filter-roaduser", DASHBOARD_CATEGORIES.roadUsers);
+        populateSelectOptions("#filter-age", DASHBOARD_CATEGORIES.ageGroups);
+        populateSelectOptions("#filter-counterparty", DASHBOARD_CATEGORIES.counterparty);
+        populateSelectOptions("#filter-remoteness", sourceCategories("remoteness", DASHBOARD_CATEGORIES.remoteness));
+        populateSelectOptions("#filter-sex", sourceCategories("sex", ["Male", "Female"]));
         setupInteractivity();
         updateDashboard();
+        d3.select("#data-load-status").attr("hidden", true);
+        if (!popRemoteRes.ok || !popAgeSexRes.ok) {
+            d3.select("#data-load-status").attr("hidden", null);
+            d3.select("#data-load-message").text("Some population data could not be loaded. Affected rates show N/A; Raw Counts remains available. Reload to retry.");
+            d3.select("#btn-reload-data").attr("hidden", null);
+        }
+    }).catch(error => {
+        console.error("Dashboard could not be initialised:", error);
+        showDataLoadFailure("The dashboard could not be initialised. Reload the page to retry.");
     });
 };
 
-loadAllDatasets();
+if (typeof d3 !== "undefined") loadAllDatasets();

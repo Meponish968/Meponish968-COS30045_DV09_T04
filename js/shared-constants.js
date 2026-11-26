@@ -1,3 +1,5 @@
+// AI prompt summary (V4, ChatGPT): apply Gia Khanh and Minh Hoang feedback with explicit rate units/periods, plain-language N/A recovery, category search, compact mobile filters and return-to-top; preserve source data and calculations.
+// AI prompt summary (ChatGPT, V3): fix viewport tooltips, source-driven filters including Train, keyboard/table access, explicit units and error handling; preserve CSVs and rate rules.
 // GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Shared Constants & Global Data Store
@@ -89,7 +91,8 @@ const DASHBOARD_CATEGORIES = {
         "Other and unspecified transport accidents",
         "Other non-motor vehicle",
         "Pedal cycle",
-        "Pedestrian or animal"
+        "Pedestrian or animal",
+        "Train"
     ]
 };
 
@@ -125,7 +128,11 @@ const allocateChartCanvas = (containerId) => {
     if (svg.empty()) {
         svg = container.append("svg")
             .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
-            .attr("preserveAspectRatio", "xMidYMid meet");
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            // A group keeps individual marks available to assistive technology.
+            .attr("role", "group")
+            .attr("aria-labelledby", "title-" + containerId.slice(7) + "-chart")
+            .attr("aria-describedby", containerId.slice(1) + "-units");
 
         const g = svg.append("g")
             .attr("class", "inner-canvas")
@@ -143,6 +150,7 @@ const allocateChartCanvas = (containerId) => {
 
 const clearEmptyState = (containerId) => {
     d3.select(containerId).selectAll(".empty-state-text").remove();
+    d3.select(containerId + "-status").attr("hidden", true);
 };
 
 // GenAI-assisted revision: match denominators to every selected population key.

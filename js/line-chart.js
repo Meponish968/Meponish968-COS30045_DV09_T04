@@ -1,3 +1,4 @@
+// AI prompt summary (ChatGPT, V3): fix viewport tooltips, source-driven filters including Train, keyboard/table access, explicit units and error handling; preserve CSVs and rate rules.
 // GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045  Line Chart
@@ -16,6 +17,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         const count = d3.sum(rows, d => d.hospitalisations);
         return { year, count, value: rows.length ? metricValue(count, getSelectedPopulation(year), isRateMode) : null };
     });
+    renderChartTable("#chart-trend", aggregated, "year", "Year", isRateMode, data.length > 0);
     if (!data.length) { renderEmptyState("#chart-trend"); return; }
     if (aggregated.every(d => d.value === null)) {
         renderEmptyState("#chart-trend", "N/A: no matching population denominator. Use Raw Counts."); return;
@@ -101,6 +103,8 @@ const renderTrendLineChart = (data, isRateMode) => {
         .attr("r", 4.5);
 
     pointsEnter.merge(points)
+        .call(accessibleMarks, d => chartValueLabel(d.year, d, isRateMode) +
+            (d.year === "2012" ? ". Victoria admission rules changed." : d.year === "2017" ? ". New South Wales admission rules changed." : ""))
         .classed("break-2012", d => +d.year >= 2012 && +d.year < 2017)
         .classed("break-2017", d => +d.year >= 2017)
         .style("opacity", d => !hasSelectedYear || d.year === globalState.year ? 1 : 0.25)
@@ -174,7 +178,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .text("2012 VIC Break");
 
     legend.append("line").attr("x1", 230).attr("x2", 250).attr("y1", 0).attr("y2", 0)
-        .attr("stroke", "#c53030").attr("stroke-width", 2.75);
+        .attr("stroke", "#c53030").attr("stroke-width", 2.75).attr("stroke-dasharray", "1,4").attr("stroke-linecap", "round");
     legend.append("text").attr("x", 255).attr("y", 4).attr("font-size", "10px").attr("fill", "#475569")
         .text("2017 NSW Break");
 };

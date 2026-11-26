@@ -1,3 +1,4 @@
+// AI prompt summary (ChatGPT, V3): fix viewport tooltips, source-driven filters including Train, keyboard/table access, explicit units and error handling; preserve CSVs and rate rules.
 // GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045 Horizontal Bar Charts
@@ -17,6 +18,7 @@ const renderRemotenessBarChart = (data, isRateMode) => {
             value: rows.length ? metricValue(count, (globalState.age !== "ALL" || globalState.sex !== "ALL" ? 0 : getRemotenessPopulation(globalState.year, cat)), isRateMode) : null,
             color: REMOTENESS_COLORS[cat] };
     });
+    renderChartTable("#chart-remoteness", aggregated, "remoteness", "Remoteness", isRateMode, data.length > 0);
     if (!data.length) { renderEmptyState("#chart-remoteness"); return; }
     if (aggregated.every(d => d.value === null)) {
         renderEmptyState("#chart-remoteness", "N/A: no matching population denominator. Use Raw Counts."); return;
@@ -53,6 +55,7 @@ const renderRemotenessBarChart = (data, isRateMode) => {
         .attr("width", 0);
 
     barsEnter.merge(bars)
+        .call(accessibleMarks, d => chartValueLabel(d.remoteness, d, isRateMode))
         .attr("fill", d => d.color)
         .on("mouseenter", (e, d) => {
             content.selectAll(".bar-element")
@@ -113,6 +116,8 @@ const renderRoadUserBarChart = (data, isRateMode) => {
             value: rows.length ? metricValue(count, getSelectedPopulation(), isRateMode) : null,
             color: "#2b6cb0" };
     });
+    aggregated.sort((a, b) => b.count - a.count);
+    renderChartTable("#chart-user", aggregated, "roadUser", "Road user", isRateMode, data.length > 0);
     if (!data.length) { renderEmptyState("#chart-user"); return; }
     if (aggregated.every(d => d.value === null)) {
         renderEmptyState("#chart-user", "N/A: no matching population denominator. Use Raw Counts."); return;
@@ -150,6 +155,7 @@ const renderRoadUserBarChart = (data, isRateMode) => {
         .attr("width", 0);
 
     barsEnter.merge(bars)
+        .call(accessibleMarks, d => chartValueLabel(d.roadUser, d, isRateMode))
         .attr("fill", d => d.color)
         .on("mouseenter", (e, d) => {
             content.selectAll(".bar-element")

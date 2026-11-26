@@ -6,14 +6,14 @@
     <title>Australian Road Crash Hospitalisations Analytics (2011–2021) | Team DV09_T04</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="page-top">
 
     <a class="skip-link" href="#sec-overview">Skip to the charts</a><!-- 1. Header & Navigation Bar -->
     <header class="header-bar">
         <div class="branding-area">
             <div class="gov-badge">BITRE / DITRDCA</div>
             <div class="title-block">
-                <h1>Road Crash Hospitalisations Analytics (2011–2021)</h1>
+                <h1 id="page-heading" tabindex="-1">Road Crash Hospitalisations Analytics (2011–2021)</h1>
                 <p class="subtitle">An Interactive Visual Analytics Narrative | Team DV09_T04</p>
             </div>
         </div>
@@ -29,6 +29,7 @@
     </aside>
 
     <!-- 2. Global Filter Toolbar + Metric Mode Toggle Switch -->
+    <details id="filter-panel" class="filter-panel" open><summary>Filters and display options</summary>
     <section class="filter-toolbar" aria-label="Global Filters and Metric Controls">
 
         <!-- Metric Mode Toggle Switch (Counts vs Rates per 100k) -->
@@ -45,24 +46,24 @@
         <!-- 6 Global Filter Dropdowns -->
         <div class="filter-group">
             <label for="filter-year">Year:</label>
-            <select id="filter-year" class="filter-select">
+            <select id="filter-year" class="filter-select" aria-describedby="year-filter-help">
                 <option value="ALL" selected>Select All</option>
                 <option value="2021">2021</option>
                 <option value="2020">2020</option>
                 <option value="2019">2019</option>
                 <option value="2018">2018</option>
-                <option value="2017">2017 (Change in admissions)</option>
+                <option value="2017">2017</option>
                 <option value="2016">2016</option>
                 <option value="2015">2015</option>
                 <option value="2014">2014</option>
                 <option value="2013">2013</option>
-                <option value="2012">2012 (Change in admissions)</option>
+                <option value="2012">2012</option>
                 <option value="2011">2011</option>
             </select>
         </div>
 
         <div class="filter-group">
-            <label for="filter-remoteness">Remoteness:</label>
+            <label for="filter-remoteness">Remoteness (residence):</label>
             <select id="filter-remoteness" class="filter-select">
                 <option value="ALL" selected>Select All</option>
                 <option value="Major Cities">Major Cities</option>
@@ -74,6 +75,10 @@
 
         <div class="filter-group">
             <label for="filter-roaduser">Road User:</label>
+            <details class="roaduser-search-tools"><summary>Search road-user categories</summary>
+                <div class="search-row"><input id="roaduser-search" type="search" placeholder="e.g. driver or cyclist" aria-label="Search road-user categories" aria-controls="filter-roaduser" aria-describedby="roaduser-search-status"><button id="clear-roaduser-search" type="button">Clear search</button></div>
+                <p id="roaduser-search-status" class="search-status" role="status"></p>
+            </details>
             <select id="filter-roaduser" class="filter-select">
                 <option value="ALL" selected>Select All</option>
                 <option value="Driver">Driver</option>
@@ -113,11 +118,12 @@
 
         <div class="filter-group">
             <label for="filter-counterparty">Counterparty:</label>
-            <select id="filter-counterparty" class="filter-select">
+            <select id="filter-counterparty" class="filter-select" aria-describedby="counterparty-help">
                 <option value="ALL" selected>Select All</option>
                 <option value="Car, pick-up truck or van">Car, pick-up truck or van</option>
                 <option value="Heavy transport vehicle or bus">Heavy transport vehicle or bus</option>
                 <option value="2- or 3- wheeled motor vehicle">2- or 3- wheeled motor vehicle</option>
+                <option value="Train">Train</option>
                 <option value="Pedal cycle">Pedal cycle</option>
                 <option value="Pedestrian or animal">Pedestrian or animal</option>
                 <option value="Fixed or stationary object">Fixed or stationary object</option>
@@ -128,20 +134,36 @@
         </div>
 
         <button type="button" id="btn-reset-filters" class="btn-reset">RESET FILTERS</button>
+        <p id="dashboard-update-status" class="update-status" role="status">Preparing the dashboard…</p>
+        <p id="year-filter-help" class="filter-help">Year highlights a point on the trend and filters the KPIs and comparison charts.</p>
     </section>
+    </details>
 
     <!-- 3. Main Narrative Sections -->
     <main class="dashboard-body">
+        <div id="data-load-status" class="load-status" role="status"><span id="data-load-message">Loading dashboard data…</span> <button id="btn-reload-data" type="button" hidden onclick="window.location.reload()">Reload page</button></div>
+        <noscript><p class="load-status">JavaScript is required for the interactive charts. Enable JavaScript and reload this page.</p></noscript>
 
         <section id="sec-explore" class="dashboard-section active" role="tabpanel" aria-labelledby="tab-explore"><div class="story-intro"><p class="eyebrow">Australia · 2011–2021</p><h2>Understanding the burden beyond the headline count</h2><p>Hospitalisation counts show the volume of recorded injuries. Population rates put those counts in context. Explore how the picture changes over time, across age groups and between areas of residence.</p><nav class="story-jumps" aria-label="Jump to a chapter"><a href="#sec-overview">Trends over time</a><a href="#sec-demographics">Age and sex</a><a href="#sec-remoteness-user">Remoteness and road users</a></nav><p id="selection-context" class="selection-context" role="status" aria-live="polite"></p></div><section id="sec-overview" class="story-section" aria-labelledby="sec-overview-heading">
             <header class="story-heading"><p class="eyebrow">Trends over time</p><h2 id="sec-overview-heading" tabindex="-1">How has the hospitalisation burden changed?</h2><p>Start with the annual trend, then compare counts with population rates. The two measures answer different questions: how many cases were recorded, and how frequent were they relative to population size?</p></header><div class="section-layout">
                 <article class="chart-card card-main">
                     <div class="card-header">
                         <h2 id="title-trend-chart">ANNUAL HOSPITALISED INJURIES (2011–2021)</h2>
-                        <span class="tag">Line Chart (Q1)</span>
                     </div>
-                    <p class="chart-units" id="chart-trend-units">Recorded hospitalisation cases</p><div id="chart-trend" class="responsive-svg-container" aria-describedby="chart-trend-units"></div>
-                    <p class="chart-note">The trend retains 2011–2021 for the other active filters. Year selection highlights a point and filters the KPIs and comparison charts. Gaps mean no matching records or no suitable denominator, not confirmed zero. Colours mark changes in recording rules, not causes of changes in injuries.</p>
+                    <p id="rate-period-help" class="chart-note" hidden>With all years selected, summary and comparison rates use total cases divided by the sum of the yearly population estimates, multiplied by 100,000. The trend still shows each year’s own rate.</p><p class="chart-units" id="chart-trend-units">Recorded hospitalisation cases</p><div id="chart-trend-status" class="chart-status" role="note" hidden><p></p><button type="button" data-switch-counts>View Raw Counts</button></div><div id="chart-trend" class="responsive-svg-container" aria-describedby="chart-trend-units"></div>
+                    <p class="chart-access-help">Tab to a point or bar to read its value; press Escape to dismiss the tooltip. On small screens, scroll inside the chart or use the data table.</p>
+                    <details id="chart-trend-table-region" class="chart-table">
+                        <summary>View data table: year</summary>
+                        <p class="table-status"></p>
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="Year chart data table">
+                            <table><caption>Year · Current selection</caption>
+                                <thead><tr><th scope="col">Year</th><th scope="col" class="table-metric-heading">Recorded hospitalisations</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </details>
+                    <p class="chart-note">The trend retains 2011–2021 for the other active filters. Year selection highlights a point and filters the KPIs and comparison charts. Gaps mean no matching records or no suitable denominator, not confirmed zero. Line colours, patterns and legend labels distinguish recording-rule periods; they do not explain causes of changes in injuries.</p>
+                    <p class="chart-note" id="series-break-note"><strong>Reading the series breaks:</strong> Victoria changed admission rules in July 2012; New South Wales applied similar changes in June 2017, excluding emergency observation-only stays. These affect comparability over time. <button type="button" class="text-button" data-open-glossary="">Read the recording-rule notes</button></p>
                 </article>
 
                 <aside class="kpi-sidebar" aria-label="Primary Summary Metrics">
@@ -165,25 +187,42 @@
                 <article class="chart-card card-main">
                     <div class="card-header">
                         <h2 id="title-age-chart">INJURIES BY AGE GROUP</h2>
-                        <span class="tag">Vertical Column Chart (Q2)</span>
                     </div>
-                    <p class="chart-units" id="chart-age-units">Recorded hospitalisation cases</p><div id="chart-age" class="responsive-svg-container" aria-describedby="chart-age-units"></div>
-                    <p class="chart-note">Age groups differ in width and population size. Population rates are unavailable for unknown age/sex or a specific remoteness combined with age/sex. Missing categories remain in Count totals.</p>
+                    <p class="chart-units" id="chart-age-units">Recorded hospitalisation cases</p><div id="chart-age-status" class="chart-status" role="note" hidden><p></p><button type="button" data-switch-counts>View Raw Counts</button></div><div id="chart-age" class="responsive-svg-container" aria-describedby="chart-age-units"></div>
+                    <p class="chart-access-help">Tab to a point or bar to read its value; press Escape to dismiss the tooltip. On small screens, scroll inside the chart or use the data table.</p>
+                    <details id="chart-age-table-region" class="chart-table">
+                        <summary>View data table: age group</summary>
+                        <p class="table-status"></p>
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="Age group chart data table">
+                            <table><caption>Age group · Current selection</caption>
+                                <thead><tr><th scope="col">Age group</th><th scope="col" class="table-metric-heading">Recorded hospitalisations</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </details>
+                    <p class="chart-note">Age groups cover different numbers of years and have different population sizes. Rates need population figures for the same age, sex and residence area as the hospitalisation records. Those combined figures are not available for every selection; counts remain available.</p>
                 </article>
 
-                <aside class="kpi-sidebar" aria-label="Gender Risk Metrics">
+                <aside class="kpi-sidebar" aria-label="Sex-specific hospitalisation rates">
                     <div class="kpi-card gender-panel">
-                        <span class="kpi-title">Gender Rate Disparity</span>
+                        <span class="kpi-title">Male and female hospitalisation rates</span>
+                        <p class="gender-method-note">These cards always show rates, including in Raw Counts mode.</p>
                         <div class="gender-split">
                             <div class="gender-box male">
                                 <span class="gender-icon" aria-hidden="true">♂</span>
                                 <span class="gender-label">Male Rate</span>
-                                <span id="kpi-male-rate" class="gender-val">--</span>
+                                <span id="kpi-male-rate" class="gender-val" aria-describedby="male-rate-unit">--</span>
+                                <span id="male-rate-unit" class="gender-rate-unit">Hospitalisations per 100,000 residents</span>
+                                <span class="gender-rate-period"></span>
+                                <span id="male-rate-explanation" class="gender-rate-explanation"></span>
                             </div>
                             <div class="gender-box female">
                                 <span class="gender-icon" aria-hidden="true">♀</span>
                                 <span class="gender-label">Female Rate</span>
-                                <span id="kpi-female-rate" class="gender-val">--</span>
+                                <span id="kpi-female-rate" class="gender-val" aria-describedby="female-rate-unit">--</span>
+                                <span id="female-rate-unit" class="gender-rate-unit">Hospitalisations per 100,000 residents</span>
+                                <span class="gender-rate-period"></span>
+                                <span id="female-rate-explanation" class="gender-rate-explanation"></span>
                             </div>
                         </div>
                     </div>
@@ -192,39 +231,67 @@
         <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="age-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">Demographic patterns describe one part of the story. Next, consider residence and road-user categories. <a href="#sec-remoteness-user">Explore remoteness and road users</a></p></section>
 
         <section id="sec-remoteness-user" class="story-section" aria-labelledby="sec-remoteness-user-heading">
-            <header class="story-heading"><p class="eyebrow">Remoteness and road users</p><h2 id="sec-remoteness-user-heading" tabindex="-1">Does the largest count tell the whole story?</h2><p>Consider where patients usually live, then examine their role in the transport event. Switch to population rates to compare areas when a matching denominator is available.</p></header><div class="grid-2col">
+            <header class="story-heading"><p class="eyebrow">Residence areas and road users</p><h2 id="sec-remoteness-user-heading" tabindex="-1">Does the largest count tell the whole story?</h2><p>Remoteness describes where patients usually live: Major Cities, Regional or Remote areas. It does not describe where the crash happened. Compare residence areas, then examine each patient’s role in the transport event. Switch to population rates to compare areas when a matching denominator is available.</p></header><div class="grid-2col">
                 <article class="chart-card">
                     <div class="card-header">
                         <h2 id="title-remoteness-chart">INJURIES BY REMOTENESS ZONE</h2>
-                        <span class="tag">Horizontal Bar Chart (Q3)</span>
                     </div>
-                    <p class="chart-units" id="chart-remoteness-units">Recorded hospitalisation cases</p><div id="chart-remoteness" class="responsive-svg-container" aria-describedby="chart-remoteness-units"></div>
-                    <p class="chart-note">Remoteness describes usual residence, not crash location. Rates are N/A when age or sex is selected because regional age/sex denominators are unavailable. Other or unknown has no population denominator.</p>
+                    <p class="chart-units" id="chart-remoteness-units">Recorded hospitalisation cases</p><div id="chart-remoteness-status" class="chart-status" role="note" hidden><p></p><button type="button" data-switch-counts>View Raw Counts</button></div><div id="chart-remoteness" class="responsive-svg-container" aria-describedby="chart-remoteness-units"></div>
+                    <p class="chart-access-help">Tab to a point or bar to read its value; press Escape to dismiss the tooltip. On small screens, scroll inside the chart or use the data table.</p>
+                    <details id="chart-remoteness-table-region" class="chart-table">
+                        <summary>View data table: remoteness</summary>
+                        <p class="table-status"></p>
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="Remoteness chart data table">
+                            <table><caption>Remoteness · Current selection</caption>
+                                <thead><tr><th scope="col">Remoteness</th><th scope="col" class="table-metric-heading">Recorded hospitalisations</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </details>
+                    <p class="chart-note">Remoteness describes usual residence, not crash location. We cannot calculate residence-area rates for a selected age or sex because the matching population figures are not available. The Other or unknown group also has no matching population figures.</p>
                 </article>
 
                 <article class="chart-card">
                     <div class="card-header">
                         <h2 id="title-user-chart">INJURIES BY ROAD USER TYPE</h2>
-                        <span class="tag">Bar Chart (Q4)</span>
                     </div>
-                    <p class="chart-units" id="chart-user-units">Recorded hospitalisation cases</p><div id="chart-user" class="responsive-svg-container" aria-describedby="chart-user-units"></div>
+                    <p class="chart-units" id="chart-user-units">Recorded hospitalisation cases</p><div id="chart-user-status" class="chart-status" role="note" hidden><p></p><button type="button" data-switch-counts>View Raw Counts</button></div><div id="chart-user" class="responsive-svg-container" aria-describedby="chart-user-units"></div>
+                    <p class="chart-access-help">Tab to a point or bar to read its value; press Escape to dismiss the tooltip. On small screens, scroll inside the chart or use the data table.</p>
+                    <details id="chart-user-table-region" class="chart-table">
+                        <summary>View data table: road user</summary>
+                        <p class="table-status"></p>
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="Road user chart data table">
+                            <table><caption>Road user · Current selection</caption>
+                                <thead><tr><th scope="col">Road user</th><th scope="col" class="table-metric-heading">Recorded hospitalisations</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </details>
+                    <p class="chart-note" id="counterparty-help">Counterparty is the other party or object in the transport event, or the non-collision category. This filter applies to all four charts; a separate counterparty chart is not shown.</p>
                     <p class="chart-note">Rates use the matching resident population, not the number of road users or journeys. They do not measure risk per trip.</p>
                 </article>
             </div>
         <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="region-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">These patterns describe recorded hospitalisations; they do not establish crash causes, fault or risk per journey. <button type="button" class="text-button" data-open-glossary="">Read definitions and limitations</button></p></section>
 
-<footer class="story-footer"><h2>Read the findings in context</h2><p>The source records aggregated hospitalisation cases, not necessarily unique people. Population rates are crude: they are not adjusted for age structure or travel exposure. Counts remain available when suitable population denominators are missing.</p><p>Sources: BITRE/AIHW hospitalisation data and ABS population tables processed for this project. <button type="button" class="text-button" data-open-glossary="">View sources and definitions</button></p><a href="#sec-overview">Back to the trend</a></footer></section><!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
+<footer class="story-footer"><h2>Read the findings in context</h2><p>The source records aggregated hospitalisation cases, not necessarily unique people. Population rates are crude: they do not adjust for different age profiles or how much people travel. Counts remain available when suitable population denominators are missing.</p><p>Sources: BITRE/AIHW hospitalisation data and ABS population tables processed for this project. <button type="button" class="text-button" data-open-glossary="">View sources and definitions</button></p><a href="#sec-overview">Back to the trend</a></footer></section><!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
         <!-- SECTION 2: DEMOGRAPHIC & GENDER RISK -->
         <!-- SECTION 3: GEOGRAPHIC REMOTENESS & ROAD USERS -->
         <section id="sec-glossary" class="dashboard-section" role="tabpanel" aria-labelledby="tab-glossary" hidden="">
     <div class="glossary-wrapper">
         <div class="glossary-header">
+            <button type="button" class="back-explore" data-open-explore>Back to Explore the Data</button>
             <h2>Glossary, sources and data limitations</h2>
             <p class="glossary-intro">
                 This visual analytics platform brings together open-access road crash hospitalisation data from Australian government health sources. Below are the core definitions, coding standards, policy series break notes, and links to data custodians.
             </p>
         </div>
 
+        <article class="glossary-card plain-language-guide"><h3>Terms in plain language</h3>
+            <p><strong>Count:</strong> the number of recorded hospitalisation cases. <strong>Rate:</strong> cases relative to the matching population, expressed per 100,000 residents.</p>
+            <p><strong>Population denominator:</strong> the population figure used to calculate a rate. It must match the year, residence area, age and sex required for that comparison.</p>
+            <p><strong>Pooled annual rate:</strong> when all years are selected, total cases are divided by the sum of the annual population estimates, then multiplied by 100,000. This is not the sum of the yearly rates.</p>
+            <p><strong>N/A:</strong> a result cannot be provided for this selection; it does not mean zero cases. Look at the message beside the chart for the reason.</p>
+        </article>
         <div class="glossary-grid">
             <article class="glossary-card">
                 <div class="card-badge">Definition and Standard</div>
@@ -295,11 +362,13 @@
 
     </main>
 
+    <a id="back-to-top" class="back-to-top" href="#page-top">Back to top</a>
+
     <!-- Floating Global Tooltip Container -->
-    <div id="d3-tooltip" class="d3-tooltip" role="tooltip" style="opacity: 0;"></div>
+    <div id="d3-tooltip" class="d3-tooltip" role="tooltip" aria-hidden="true" style="opacity: 0;"></div>
 
     <!-- Workshop Modular JS Script Sequence (Preserved per Workshop 5 & 6) -->
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js" onerror="document.getElementById('data-load-message').textContent='The chart library could not be loaded. Check your connection and reload.'; document.getElementById('data-load-status').setAttribute('role','alert'); document.getElementById('btn-reload-data').hidden=false; document.querySelectorAll('.insight-box p').forEach(function(p){p.textContent='Charts are unavailable until the chart library loads.';});"></script>
     <script src="js/shared-constants.js"></script>
     <script src="js/interactions.js"></script>
     <script src="js/line-chart.js"></script>

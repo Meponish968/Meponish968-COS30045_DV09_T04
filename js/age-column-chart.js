@@ -1,3 +1,4 @@
+// AI prompt summary (ChatGPT, V3): fix viewport tooltips, source-driven filters including Train, keyboard/table access, explicit units and error handling; preserve CSVs and rate rules.
 // GenAI-assisted fixes by ChatGPT: reviewed denominator, missing-data and chart-update logic.
 // =====================================================================
 // COS30045 Vertical Age Group Column Chart
@@ -17,6 +18,7 @@ const renderAgeColumnChart = (data, isRateMode) => {
             value: rows.length ? metricValue(count, getAgeSexPopulation(globalState.year, ag, globalState.sex), isRateMode) : null,
             color: globalState.age === ag ? "#c53030" : "#2b6cb0" };
     });
+    renderChartTable("#chart-age", aggregated, "ageGroup", "Age group", isRateMode, data.length > 0);
     if (!data.length) { renderEmptyState("#chart-age"); return; }
     if (aggregated.every(d => d.value === null)) {
         renderEmptyState("#chart-age", "N/A: no matching age/sex population for these filters."); return;
@@ -54,6 +56,7 @@ const renderAgeColumnChart = (data, isRateMode) => {
         .attr("height", 0);
 
     barsEnter.merge(bars)
+        .call(accessibleMarks, d => chartValueLabel(d.ageGroup, d, isRateMode))
         .attr("fill", d => d.color)
         .on("mouseenter", (e, d) => {
             content.selectAll(".bar-element")
