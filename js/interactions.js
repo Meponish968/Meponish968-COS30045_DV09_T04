@@ -39,6 +39,7 @@ const updateDashboard = () => {
     renderAgeColumnChart(filteredMaster, isRateMode);
     renderRemotenessBarChart(filteredMaster, isRateMode);
     renderRoadUserBarChart(filteredMaster, isRateMode);
+    if (typeof renderResidenceSlope === "function") renderResidenceSlope(filteredMaster);
     if (typeof updateNarrative === "function") updateNarrative(filteredMaster, isRateMode);
     d3.select("#dashboard-update-status").text(`Filters applied · ${globalState.year === "ALL" ? "2011–2021" : globalState.year} · ${isRateMode ? "Rates per 100,000" : "Raw Counts"}`);
 };

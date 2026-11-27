@@ -8,7 +8,7 @@
     --crimson: #c53030;
     --teal: #2c7a7b;
     --purple: #6b46c1;
-    --amber: #b7791f;
+    --amber: #975a16;
     --green: #2f855a;
     --text-main: #0f172a;
     --text-sub: #475569;
@@ -520,7 +520,7 @@ body { font-size: 1rem; }
 a, .text-button { color: #1f5c99; }
 a:hover, .text-button:hover { text-decoration-thickness: 2px; }
 button:focus-visible, a:focus-visible, select:focus-visible {
-    outline: 3px solid #b7791f; outline-offset: 4px;
+    outline: 3px solid #975a16; outline-offset: 4px;
 }
 .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 1000; padding: 0.8rem; background: white; }
 .skip-link:focus { top: 0.6rem; }
@@ -597,6 +597,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 .chart-table table { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .chart-table caption { text-align: left; margin-bottom: .75rem; line-height: 1.5; }
 .chart-table th, .chart-table td { padding: .65rem .5rem; text-align: left; border-bottom: 1px solid #cbd5e1; overflow-wrap: anywhere; }
+.chart-table th.table-metric-heading { text-align: right; }
 .chart-table td { text-align: right; font-variant-numeric: tabular-nums; }
 .back-explore, #btn-reload-data { background: #1a365d; color: white; border: 0; border-radius: 6px; padding: .75rem 1rem; cursor: pointer; font: inherit; margin-bottom: 1rem; }
 .load-status { background: #e8f2f3; padding: 1rem; margin-bottom: 1rem; line-height: 1.5; }
@@ -657,3 +658,11 @@ input:focus-visible, summary:focus-visible { outline: 3px solid #1f5c99; outline
     .filter-panel { position: static; border-bottom: 1px solid #cbd5e1; }
     .filter-panel > summary { display: list-item; padding: 1rem; cursor: pointer; color: #1a365d; font-weight: 700; }
 }
+
+.residence-rank-card { margin-top: 1.5rem; }
+#chart-residence-ranks { min-width: 0; min-height: 0; overflow-x: auto; }
+#chart-residence-ranks svg { min-width: 920px; color: #1a365d; }
+#chart-residence-ranks text { fill: #1a365d; font-size: 16px; }
+.residence-rank-mark:focus { outline: none; }
+.residence-rank-mark:focus line { stroke: #0f172a; stroke-width: 6px; }
+.residence-rank-mark:focus circle { stroke: #0f172a; stroke-width: 3px; }

@@ -23,8 +23,8 @@ const POLICY_SERIES_BREAKS = [
 const REMOTENESS_COLORS = {
     "Major Cities": "#1a365d",
     "Regional": "#2b6cb0",
-    "Remote": "#c53030",
-    "Other or unknown": "#6b46c1"
+    "Remote": "#236b70",
+    "Other or unknown": "#475569"
 };
 
 const BAR_COLORS = [
@@ -32,7 +32,7 @@ const BAR_COLORS = [
     "#2b6cb0",
     "#2c7a7b",
     "#6b46c1",
-    "#b7791f",
+    "#975a16",
     "#c53030",
     "#2f855a",
     "#3182ce",

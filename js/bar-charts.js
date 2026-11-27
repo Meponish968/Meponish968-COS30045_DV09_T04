@@ -59,7 +59,7 @@ const renderRemotenessBarChart = (data, isRateMode) => {
         .attr("fill", d => d.color)
         .on("mouseenter", (e, d) => {
             content.selectAll(".bar-element")
-                .style("opacity", b => b === d ? 1 : 0.35)
+                .style("opacity", 1)
                 .attr("stroke", b => b === d ? "#0f172a" : "none")
                 .attr("stroke-width", b => b === d ? 2 : 0);
             showTooltip(
@@ -159,7 +159,7 @@ const renderRoadUserBarChart = (data, isRateMode) => {
         .attr("fill", d => d.color)
         .on("mouseenter", (e, d) => {
             content.selectAll(".bar-element")
-                .style("opacity", b => b === d ? 1 : 0.35)
+                .style("opacity", 1)
                 .attr("stroke", b => b === d ? "#0f172a" : "none")
                 .attr("stroke-width", b => b === d ? 2 : 0);
             showTooltip(

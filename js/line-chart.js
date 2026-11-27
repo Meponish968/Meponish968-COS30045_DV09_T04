@@ -43,7 +43,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .call(d3.axisBottom(xScale))
         .selectAll("text")
         .style("font-weight", yr => hasSelectedYear && yr === globalState.year ? "800" : "600")
-        .style("fill", yr => hasSelectedYear && yr === globalState.year ? "#b7791f" : "#475569");
+        .style("fill", yr => hasSelectedYear && yr === globalState.year ? "#975a16" : "#475569");
 
     g.select(".y-axis")
         .transition().duration(500).ease(d3.easeCubicInOut)
@@ -86,7 +86,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .attr("d", d => lineGen(d.pts))
         .merge(pathSel)
         .attr("class", d => `trend-segment ${d.cls}`)
-        .style("opacity", hasSelectedYear ? 0.55 : 1)
+        .style("opacity", 1)
         .transition().duration(500).ease(d3.easeCubicInOut)
         .attr("d", d => lineGen(d.pts));
 
@@ -107,12 +107,12 @@ const renderTrendLineChart = (data, isRateMode) => {
             (d.year === "2012" ? ". Victoria admission rules changed." : d.year === "2017" ? ". New South Wales admission rules changed." : ""))
         .classed("break-2012", d => +d.year >= 2012 && +d.year < 2017)
         .classed("break-2017", d => +d.year >= 2017)
-        .style("opacity", d => !hasSelectedYear || d.year === globalState.year ? 1 : 0.25)
-        .attr("stroke", d => hasSelectedYear && d.year === globalState.year ? "#b7791f" : "#ffffff")
+        .style("opacity", 1)
+        .attr("stroke", d => hasSelectedYear && d.year === globalState.year ? "#975a16" : "#ffffff")
         .attr("stroke-width", d => hasSelectedYear && d.year === globalState.year ? 2.5 : 1.5)
         .on("mouseenter", (e, d) => {
             content.selectAll(".point-marker")
-                .style("opacity", pt => pt === d ? 1 : 0.25)
+                .style("opacity", 1)
                 .attr("r", pt => pt === d ? 7 : (hasSelectedYear && pt.year === globalState.year ? 6.5 : 4.5));
             const eraText = d.year === "2012"
                 ? "<br><span style='color:#5eead4'>2012 VIC Admission Break</span>"
@@ -127,7 +127,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         .on("mousemove", moveTooltip)
         .on("mouseleave", () => {
             content.selectAll(".point-marker")
-                .style("opacity", pt => !hasSelectedYear || pt.year === globalState.year ? 1 : 0.25)
+                .style("opacity", 1)
                 .attr("r", pt => hasSelectedYear && pt.year === globalState.year ? 6.5 : 4.5);
             hideTooltip();
         })
@@ -150,7 +150,7 @@ const renderTrendLineChart = (data, isRateMode) => {
         annot.append("line")
             .attr("x1", sx).attr("x2", sx)
             .attr("y1", sy).attr("y2", innerHeight)
-            .attr("stroke", "#b7791f")
+            .attr("stroke", "#975a16")
             .attr("stroke-width", 1.5)
             .attr("stroke-dasharray", "3,3");
 
@@ -160,9 +160,16 @@ const renderTrendLineChart = (data, isRateMode) => {
             .attr("text-anchor", "middle")
             .attr("font-size", "11px")
             .attr("font-weight", "800")
-            .attr("fill", "#b7791f")
+            .attr("fill", "#975a16")
             .text(valText);
     }
+
+    POLICY_SERIES_BREAKS.forEach(item => {
+        annot.append("text")
+            .attr("x", xScale(item.year) + 6).attr("y", item.year === "2012" ? 18 : 36)
+            .attr("fill", "#334155").attr("font-size", "11px").attr("font-weight", 700)
+            .text(item.year === "2012" ? "2012 VIC" : "2017 NSW");
+    });
 
     const legendY = innerHeight + 36;
     const legend = annot.append("g").attr("transform", `translate(0, ${legendY})`);

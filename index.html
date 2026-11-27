@@ -267,10 +267,24 @@
                             </table>
                         </div>
                     </details>
-                    <p class="chart-note" id="counterparty-help">Counterparty is the other party or object in the transport event, or the non-collision category. This filter applies to all four charts; a separate counterparty chart is not shown.</p>
+                    <p class="chart-note" id="counterparty-help">Counterparty is the other party or object in the transport event, or the non-collision category. This filter applies to all five charts; a separate counterparty chart is not shown.</p>
                     <p class="chart-note">Rates use the matching resident population, not the number of road users or journeys. They do not measure risk per trip.</p>
                 </article>
             </div>
+        <article class="chart-card residence-rank-card">
+            <div class="card-header"><h2 id="residence-ranks-title">Does the ranking change when population is considered?</h2></div>
+            <p id="residence-ranks-context" class="chart-units"></p>
+            <p id="residence-ranks-status" role="status"></p>
+            <div id="chart-residence-ranks" class="responsive-svg-container" tabindex="0" aria-label="Residence rank comparison, horizontally scrollable"></div>
+            <p id="residence-ranks-note" class="chart-note">Rank 1 is the highest value. The lines compare two measures for the same period. Vertical position shows rank, and the labels give exact counts and rates per 100,000 residents. Equal values share a rank. Rates use resident populations. On small screens, scroll within the chart or open the table.</p>
+            <details class="chart-table"><summary>View data table: residence ranks</summary>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Residence counts, rates and ranks">
+                    <table id="residence-ranks-table"><caption>Residence groups in the current selection</caption>
+                        <thead><tr><th scope="col">Residence</th><th scope="col">Recorded hospitalisations</th><th scope="col">Rate per 100,000</th><th scope="col">Count rank</th><th scope="col">Rate rank</th></tr></thead><tbody></tbody>
+                    </table>
+                </div>
+            </details>
+        </article>
         <aside class="insight-box" aria-label="Finding for the current selection"><h3>What the current selection shows</h3><p id="region-insight" role="status" aria-live="polite">Loading the selected data…</p></aside><p class="story-transition">These patterns describe recorded hospitalisations; they do not establish crash causes, fault or risk per journey. <button type="button" class="text-button" data-open-glossary="">Read definitions and limitations</button></p></section>
 
 <footer class="story-footer"><h2>Read the findings in context</h2><p>The source records aggregated hospitalisation cases, not necessarily unique people. Population rates are crude: they do not adjust for different age profiles or how much people travel. Counts remain available when suitable population denominators are missing.</p><p>Sources: BITRE/AIHW hospitalisation data and ABS population tables processed for this project. <button type="button" class="text-button" data-open-glossary="">View sources and definitions</button></p><a href="#sec-overview">Back to the trend</a></footer></section><!-- SECTION 1: OVERVIEW & LONGITUDINAL TRENDS -->
@@ -374,6 +388,7 @@
     <script src="js/line-chart.js"></script>
     <script src="js/age-column-chart.js"></script>
     <script src="js/bar-charts.js"></script>
+    <script src="js/residence-slope.js"></script>
     <script src="js/storytelling.js"></script><script src="js/load-data.js"></script>
 </body>
 </html>
